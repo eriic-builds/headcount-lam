@@ -229,7 +229,7 @@ dialog::backdrop { background:var(--cp-overlay); }
 <main class="wrap">
   <header class="masthead">
     <div><div class="eyebrow">__REPO__</div><h1>Your expertise, in orbit.</h1><span class="badge">Private repository · Offline-ready</span></div>
-    <div class="masthead-actions"><a class="btn" href="./department-map.html">Department map</a>
+    <div class="masthead-actions"><a class="btn" href="./capability-atlas.html">Capability atlas</a><a class="btn" href="./department-map.html">Department map</a>
       <button class="btn" id="theme" aria-label="Switch color theme">Switch theme</button></div>
   </header>
   <p class="lede">One center of gravity. Sixteen departments. Every skill within reach.

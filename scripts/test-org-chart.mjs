@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { spawn, spawnSync } from 'node:child_process';
-import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -230,10 +230,77 @@ try {
   await evaluate("departmentSelect.value='technology'; departmentSelect.dispatchEvent(new Event('change'))");
   assert.equal(await evaluate("document.querySelectorAll('.skill-tile').length"), 19);
   assert.ok(await evaluate("[...document.querySelectorAll('.skill-tile')].every(el => el.getBoundingClientRect().height >= 140)"), 'Mobile skill tiles are too cramped');
+  await send('Emulation.setDeviceMetricsOverride', { width: 1600, height: 1200, deviceScaleFactor: 1, mobile: false });
+  await send('Page.navigate', { url: `${pathToFileURL(join(root, 'docs', 'capability-atlas.html')).href}?scoutTheme=dark` });
+  await waitFor("document.querySelectorAll('.cluster').length === 16");
+  assert.equal(await evaluate("document.querySelectorAll('[data-skill].satellite').length"), 172);
+  assert.deepEqual(await evaluate("DEPARTMENTS.flatMap(d => d.skills.map(s => ({slug:d.slug,name:s.name,content:s.content})))"),
+    skills.map(s => ({slug:s.slug, name:s.name, content:s.content})), 'Atlas changed the skill catalog');
+  assert.ok(await evaluate("[...document.querySelectorAll('.cluster')].every(el => el.getAttribute('role') === 'button' && el.tabIndex === 0)"), 'Constellation clusters are not keyboard accessible');
+  assert.ok(await evaluate(`(() => {
+    const groups=[...document.querySelectorAll('.cluster')];
+    return groups.every(el=>{const b=el.getBBox();return b.x>=0&&b.y>=0&&b.x+b.width<=1440&&b.y+b.height<=1040;}) &&
+      groups.every((a,i)=>groups.every((b,j)=>{if(i===j)return true;const ar=a.getBBox(),br=b.getBBox();
+        return ar.x+ar.width<=br.x||br.x+br.width<=ar.x||ar.y+ar.height<=br.y||br.y+br.height<=ar.y;}));
+  })()`), 'Department labels or clusters overlap or leave the scene');
+  const captureAtlas = async name => {
+    if (!process.env.HEADCOUNT_CAPTURE_DIR) return;
+    await evaluate('document.fonts.ready');
+    await evaluate('Promise.all(document.getAnimations().filter(a=>a.effect.getComputedTiming().iterations!==Infinity).map(a=>a.finished))');
+    const image = await send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: false });
+    writeFileSync(join(process.env.HEADCOUNT_CAPTURE_DIR, name), Buffer.from(image.data, 'base64'));
+  };
+  await captureAtlas('atlas-overview.png');
+  await evaluate("document.querySelector('.cluster[data-department=\"technology\"]').dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true}))");
+  assert.equal(await evaluate("document.getElementById('panel-title').textContent"), 'Technology');
+  assert.equal(await evaluate("document.querySelectorAll('.skill-node').length"), 19);
+  assert.equal(await evaluate("document.querySelectorAll('.directory-button[data-skill]').length"), 19);
+  assert.ok(await evaluate(`(() => {
+    const cards=[...document.querySelectorAll('.skill-card')].map(el=>el.getBBox());
+    return cards.every(a=>a.x>=0&&a.y>=0&&a.x+a.width<=1440&&a.y+a.height<=1040) &&
+      cards.every((a,i)=>cards.every((b,j)=>i===j||a.x+a.width<=b.x||b.x+b.width<=a.x||a.y+a.height<=b.y||b.y+b.height<=a.y));
+  })()`), 'Focused skill cards overlap or leave the scene');
+  await captureAtlas('atlas-focus.png');
+  await evaluate("document.querySelector('.skill-node[data-skill=\"api-design\"]').dispatchEvent(new KeyboardEvent('keydown',{key:' ',bubbles:true}))");
+  assert.equal(await evaluate('reader.open'), true);
+  assert.ok(await evaluate("document.getElementById('reader-content').textContent.includes('## Never')"));
+  assert.ok(await evaluate("document.querySelector('.scene').classList.contains('paused')"));
+  await send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 });
+  await send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 });
+  await waitFor('!reader.open');
+  await evaluate("document.getElementById('ancestry').click(); search.value='threat-modeling'; search.dispatchEvent(new Event('input'))");
+  assert.equal(await evaluate("document.querySelectorAll('.cluster').length"), 1);
+  assert.ok(await evaluate("!!document.querySelector('.cluster[data-department=\"security\"]')"));
+  await evaluate("document.getElementById('reset').click(); document.getElementById('reviewers').click()");
+  assert.equal(await evaluate("document.querySelectorAll('.cluster').length"), 2);
+  assert.equal(await evaluate("document.querySelectorAll('[data-skill].satellite').length"), 16);
+  await evaluate("search.value='no-such-skill-987654'; search.dispatchEvent(new Event('input'))");
+  assert.equal(await evaluate("document.querySelectorAll('.cluster,.skill-node').length"), 0);
+  assert.ok(await evaluate("document.querySelector('.empty').textContent.includes('No matches')"));
+  await evaluate("document.getElementById('reset').click(); document.getElementById('motion').click()");
+  assert.equal(await evaluate("getComputedStyle(document.querySelector('.pulse')).animationPlayState"), 'paused');
+  await evaluate("document.getElementById('motion').click()");
+  assert.equal(await evaluate("getComputedStyle(document.querySelector('.pulse')).animationPlayState"), 'running');
+  await evaluate("document.getElementById('expand').click()");
+  assert.ok(await evaluate("document.body.classList.contains('immersive') && document.getElementById('expand').getAttribute('aria-pressed') === 'true'"));
+  await captureAtlas('atlas-expanded.png');
+  await evaluate("document.getElementById('expand').click()");
+  assert.equal(await evaluate("document.getElementById('expand').textContent"), 'Expand');
+  await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
+  assert.equal(await evaluate("getComputedStyle(document.querySelector('.pulse')).animationName"), 'none');
+  await evaluate("document.getElementById('theme').click()");
+  assert.equal(await evaluate('document.documentElement.dataset.theme'), 'light');
+  await captureAtlas('atlas-light.png');
+  await send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
+  assert.ok(await evaluate('document.documentElement.scrollWidth <= innerWidth'), 'Mobile atlas overflows the viewport');
+  assert.ok(await evaluate("[...document.querySelectorAll('.directory-button')].every(el=>el.getBoundingClientRect().height>=44)"), 'Mobile directory targets are too small');
+  await evaluate("document.querySelector('.directory-button[data-department=\"technology\"]').click(); document.querySelector('.directory-button[data-skill=\"api-design\"]').click()");
+  assert.equal(await evaluate('reader.open'), true);
+  await evaluate("document.getElementById('reader-close').click()");
   assert.deepEqual(exceptions, [], 'Browser reported JavaScript errors');
   assert.deepEqual(requests.filter(url => /^https?:/.test(url)), [], 'Offline chart made external network requests');
   assert.ok(!browserFailure);
-  console.log('Browser checks passed: orbital controls plus alternate treemap geometry, exact catalog, department drilldown, ancestry, search, reviewers, skill reader, themes, mobile and offline.');
+  console.log('Browser checks passed: orbit, treemap and capability atlas; exact catalogs, geometry, keyboard drilldown, readers, filters, flow, reduced motion, themes, mobile and offline.');
 } finally {
   if (socket?.readyState === WebSocket.OPEN) {
     socket.send(JSON.stringify({ id: ++nextId, method: 'Browser.close' }));

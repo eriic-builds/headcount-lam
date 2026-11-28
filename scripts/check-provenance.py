@@ -59,6 +59,7 @@ LICENSE_FAMILY_MENTION_GLOBS = (
     "docs/SOURCES.md",
     "docs/org-chart.html",
     "docs/department-map.html",
+    "docs/capability-atlas.html",
     "plugins/*/skills/*/references/sources.md",
 )
 LICENSE_FAMILY_PATTERNS = {r"\bCreative Commons Attribution\b", r"\bMIT License\b",

@@ -28,4 +28,5 @@ jobs:
           path: |
             docs/org-chart.html
             docs/department-map.html
+            docs/capability-atlas.html
           if-no-files-found: ignore
