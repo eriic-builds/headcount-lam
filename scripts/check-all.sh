@@ -42,6 +42,8 @@ run "Social card is current" \
   python3 scripts/build-social-card.py --check
 run "Org chart is current" \
   python3 scripts/build-org-chart.py --check
+run "Department map is current" \
+  python3 scripts/build-department-map.py --check
 run "Org chart works in a real browser" \
   node scripts/test-org-chart.mjs
 run "Skill references resolve" \

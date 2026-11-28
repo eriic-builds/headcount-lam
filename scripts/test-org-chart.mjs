@@ -188,10 +188,52 @@ try {
   await waitFor("document.getElementById('motion').textContent === 'Pause motion'");
   await new Promise(resolveWait => setTimeout(resolveWait, 180));
   assert.notEqual(await orbitPosition(), reducedPosition, 'Live motion preference changes were ignored');
+  await send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 1040, deviceScaleFactor: 1, mobile: false });
+  await send('Page.navigate', { url: `${pathToFileURL(join(root, 'docs', 'department-map.html')).href}?scoutTheme=dark` });
+  await waitFor("document.querySelectorAll('.department-tile').length === 16");
+  assert.equal(await evaluate("document.querySelectorAll('.mini-skill').length"), 172);
+  assert.deepEqual(await evaluate("MAP_DEPTS.flatMap(d => d.skills.map(s => ({slug:d.slug,name:s.name,content:s.content})))"),
+    skills.map(s => ({slug:s.slug, name:s.name, content:s.content})), 'Alternate map changed the skill catalog');
+  assert.ok(await evaluate(`(() => {
+    const boxes=treemap(MAP_DEPTS.map(d => ({weight:d.skills.length})),1000,600);
+    const sum=boxes.reduce((n,b) => n+b.w*b.h,0);
+    return Math.abs(sum-600000)<.01 && boxes.every(b =>
+      b.w>0 && b.h>0 && b.x>=0 && b.y>=0 && b.x+b.w<=1000.01 && b.y+b.h<=600.01 &&
+      Math.abs(b.w*b.h/b.weight-600000/172)<.01) &&
+      boxes.every((a,i) => boxes.every((b,j) => i===j ||
+        a.x+a.w<=b.x+.01 || b.x+b.w<=a.x+.01 || a.y+a.h<=b.y+.01 || b.y+b.h<=a.y+.01));
+  })()`), 'Department regions overlap, leave gaps, or misrepresent skill counts');
+  await evaluate("document.querySelector('.department-tile[data-department=\"technology\"]').click()");
+  assert.equal(await evaluate("document.getElementById('map-heading').textContent"), 'Technology');
+  assert.equal(await evaluate("document.querySelectorAll('.skill-tile').length"), 19);
+  await evaluate("document.querySelector('.skill-tile[data-skill=\"api-design\"]').click()");
+  assert.equal(await evaluate('mapReader.open'), true);
+  assert.ok(await evaluate("document.getElementById('map-reader-content').textContent.includes('## Never')"));
+  assert.ok(await evaluate("document.getElementById('map-reader-source').href.includes('eriic-builds/headcount-lam')"));
+  await evaluate("document.getElementById('map-reader-close').click(); document.getElementById('map-root').click()");
+  assert.equal(await evaluate("document.querySelectorAll('.department-tile').length"), 16);
+  await evaluate("mapSearch.value='threat-modeling'; mapSearch.dispatchEvent(new Event('input'))");
+  assert.ok(await evaluate("!!document.querySelector('.department-tile[data-department=\"security\"]')"));
+  await evaluate("document.querySelector('.department-tile[data-department=\"security\"]').click()");
+  assert.ok(await evaluate("!!document.querySelector('.skill-tile[data-skill=\"threat-modeling\"]')"));
+  await evaluate("document.getElementById('map-reset').click(); document.getElementById('map-reviewers').click()");
+  assert.equal(await evaluate("document.querySelectorAll('.department-tile').length"), 2);
+  await evaluate("mapSearch.value='no-such-skill-987654'; mapSearch.dispatchEvent(new Event('input'))");
+  assert.ok(await evaluate("!!document.querySelector('#map .empty')"));
+  assert.equal(await evaluate("document.querySelectorAll('.department-tile,.skill-tile').length"), 0);
+  await evaluate("document.getElementById('map-reset').click(); document.getElementById('map-theme').click()");
+  assert.equal(await evaluate('document.documentElement.dataset.theme'), 'light');
+  await send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
+  await waitFor("getComputedStyle(document.getElementById('map')).display === 'grid'");
+  assert.ok(await evaluate('document.documentElement.scrollWidth <= innerWidth'), 'Mobile department map overflows');
+  assert.ok(await evaluate("[...document.querySelectorAll('.department-tile')].every(el => el.getBoundingClientRect().height >= 140)"), 'Mobile department labels are too cramped');
+  await evaluate("departmentSelect.value='technology'; departmentSelect.dispatchEvent(new Event('change'))");
+  assert.equal(await evaluate("document.querySelectorAll('.skill-tile').length"), 19);
+  assert.ok(await evaluate("[...document.querySelectorAll('.skill-tile')].every(el => el.getBoundingClientRect().height >= 140)"), 'Mobile skill tiles are too cramped');
   assert.deepEqual(exceptions, [], 'Browser reported JavaScript errors');
   assert.deepEqual(requests.filter(url => /^https?:/.test(url)), [], 'Offline chart made external network requests');
   assert.ok(!browserFailure);
-  console.log('Org chart browser checks passed: orbital animation, pause/resume, hover hold, department selection, skill activation, reduced motion, 172 exact skills, search, filters, reader, copy, themes, mobile and offline.');
+  console.log('Browser checks passed: orbital controls plus alternate treemap geometry, exact catalog, department drilldown, ancestry, search, reviewers, skill reader, themes, mobile and offline.');
 } finally {
   if (socket?.readyState === WebSocket.OPEN) {
     socket.send(JSON.stringify({ id: ++nextId, method: 'Browser.close' }));

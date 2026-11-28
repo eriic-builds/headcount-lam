@@ -35,6 +35,13 @@ The CEO anchors an animated orbital view: departments circle inside, and all ski
 outside. Select a department to highlight its skills; activate any skill to read its instructions.
 Hover or focus to hold the orbits still, or use Pause motion. Reduced-motion settings are honored.
 
+**Alternate: [Department map](docs/department-map.html).** Open `docs/department-map.html`
+for a zoomable treemap: departments are sized by skill count, and a click reveals readable
+skill tiles. Search, reviewer filters, ancestry, and the offline skill reader work in this view too.
+It keeps the orbital version available rather than replacing it.
+
+![Department map preview](docs/assets/department-map.png)
+
 ```powershell
 gh repo clone eriic-builds/headcount-lam
 Set-Location headcount-lam

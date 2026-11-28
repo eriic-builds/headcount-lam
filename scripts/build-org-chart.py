@@ -109,6 +109,7 @@ button { cursor:pointer; }
 .wrap { max-width:1200px; margin:auto; padding:40px 24px 64px; }
 .eyebrow { text-transform:uppercase; letter-spacing:.12em; color:var(--cp-text-muted); font-size:12px; }
 .masthead { display:flex; align-items:start; justify-content:space-between; gap:16px; }
+.masthead-actions { display:flex; flex-wrap:wrap; gap:8px; }
 h1 { margin:8px 0; font-size:clamp(32px,5vw,48px); letter-spacing:-.04em; line-height:1.12; }
 .lede { color:var(--cp-text-muted); max-width:72ch; margin:12px 0; }
 .badge { display:inline-block; background:var(--cp-accent-soft); color:var(--cp-accent); border:1px solid var(--cp-accent); border-radius:0.625rem; padding:4px 8px; font-size:12px; }
@@ -228,7 +229,8 @@ dialog::backdrop { background:var(--cp-overlay); }
 <main class="wrap">
   <header class="masthead">
     <div><div class="eyebrow">__REPO__</div><h1>Your expertise, in orbit.</h1><span class="badge">Private repository · Offline-ready</span></div>
-    <button class="btn" id="theme" aria-label="Switch color theme">Switch theme</button>
+    <div class="masthead-actions"><a class="btn" href="./department-map.html">Department map</a>
+      <button class="btn" id="theme" aria-label="Switch color theme">Switch theme</button></div>
   </header>
   <p class="lede">One center of gravity. Sixteen departments. Every skill within reach.
     Select an orbit, follow a specialist, and open its instructions without leaving the page.</p>

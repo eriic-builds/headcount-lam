@@ -25,5 +25,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: headcount-lam-org-chart
-          path: docs/org-chart.html
+          path: |
+            docs/org-chart.html
+            docs/department-map.html
           if-no-files-found: ignore
