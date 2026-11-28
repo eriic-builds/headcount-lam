@@ -31,6 +31,10 @@ GitHub displays HTML source, not the running page. Clone this private repository
 `docs/org-chart.html` in your browser; the chart is self-contained and needs no server,
 external fonts, analytics, or public hosting.
 
+The CEO anchors an animated orbital view: departments circle inside, and all skills revolve
+outside. Select a department to highlight its skills; activate any skill to read its instructions.
+Hover or focus to hold the orbits still, or use Pause motion. Reduced-motion settings are honored.
+
 ```powershell
 gh repo clone eriic-builds/headcount-lam
 Set-Location headcount-lam

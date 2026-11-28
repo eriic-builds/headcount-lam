@@ -97,6 +97,33 @@ try {
   await waitFor("document.querySelectorAll('.dept').length === 16");
   assert.equal(await evaluate("document.getElementById('count').textContent"), '172 skills in 16 departments');
   assert.equal(await evaluate('document.documentElement.dataset.theme'), 'light');
+  assert.equal(await evaluate("document.querySelectorAll('.orbit-dept').length"), 16);
+  assert.equal(await evaluate("document.querySelectorAll('.orbit-skill').length"), 172);
+  const orbitPosition = () => evaluate("document.querySelector('.orbit-dept').getAttribute('transform')");
+  const initialPosition = await orbitPosition();
+  await new Promise(resolveWait => setTimeout(resolveWait, 180));
+  assert.notEqual(await orbitPosition(), initialPosition, 'Department orbit does not animate');
+  await evaluate("document.getElementById('motion').click()");
+  const pausedPosition = await orbitPosition();
+  await new Promise(resolveWait => setTimeout(resolveWait, 180));
+  assert.equal(await orbitPosition(), pausedPosition, 'Pause motion did not hold the orbit');
+  await evaluate("document.getElementById('motion').click()");
+  await new Promise(resolveWait => setTimeout(resolveWait, 180));
+  assert.notEqual(await orbitPosition(), pausedPosition, 'Resume motion did not restart the orbit');
+  const orbitCenter = await evaluate("(() => { const r=document.getElementById('orbit').getBoundingClientRect(); return {x:r.x+r.width/2,y:r.y+r.height/2}; })()");
+  await send('Input.dispatchMouseEvent', { type: 'mouseMoved', ...orbitCenter });
+  const hoveredPosition = await orbitPosition();
+  await new Promise(resolveWait => setTimeout(resolveWait, 180));
+  assert.equal(await orbitPosition(), hoveredPosition, 'Hover did not hold targets still');
+  await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: 0, y: 0 });
+  await evaluate("document.querySelector('.orbit-dept[data-department=\"technology\"]').dispatchEvent(new MouseEvent('click', {bubbles:true}))");
+  assert.equal(await evaluate("document.getElementById('orbit-heading').textContent"), 'Technology');
+  assert.equal(await evaluate("document.querySelectorAll('.orbit-skill.selected').length"), 19);
+  assert.equal(await evaluate("document.getElementById('orbit-skill-list').querySelectorAll('button').length"), 19);
+  await evaluate("document.querySelector('.orbit-skill[data-department=\"technology\"][data-skill=\"api-design\"]').dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true}))");
+  assert.equal(await evaluate('reader.open'), true);
+  assert.equal(await evaluate("document.getElementById('reader-title').textContent"), 'technology:api-design');
+  await evaluate("document.getElementById('reader-close').click(); document.getElementById('reset').click()");
   const skills = await evaluate('DEPTS.flatMap(d => d.skills.map(s => ({slug:d.slug, ...s})))');
   assert.equal(skills.length, 172);
   for (const skill of skills) {
@@ -111,6 +138,8 @@ try {
   assert.equal(await evaluate("document.querySelector('[data-slug=\"finance\"]').querySelectorAll('li:not([hidden])').length"), 13);
   await evaluate("document.getElementById('reset').click(); document.getElementById('revonly').click()");
   assert.equal(await evaluate("document.querySelectorAll('.dept:not([hidden])').length"), 2);
+  assert.equal(await evaluate("document.querySelectorAll('.orbit-dept:not(.filtered)').length"), 2);
+  assert.equal(await evaluate("document.querySelectorAll('.orbit-skill:not(.filtered)').length"), 16);
   await evaluate("q.value='no-such-skill-987654'; q.dispatchEvent(new Event('input'))");
   assert.equal(await evaluate("document.getElementById('empty').hidden"), false);
   assert.equal(await evaluate("document.getElementById('count').textContent"), '0 skills in 0 departments');
@@ -148,10 +177,21 @@ try {
   await waitFor("document.querySelectorAll('.dept').length === 16 && location.pathname.endsWith('org-chart.html')");
   assert.equal(await evaluate('document.documentElement.dataset.theme'), 'dark');
   assert.equal(await evaluate('location.search'), '?scoutTheme=dark');
+  await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
+  await send('Page.navigate', { url: `${chartUrl}?scoutTheme=dark` });
+  await waitFor("document.querySelectorAll('.orbit-skill').length === 172");
+  assert.equal(await evaluate("document.getElementById('motion').textContent"), 'Resume motion');
+  const reducedPosition = await orbitPosition();
+  await new Promise(resolveWait => setTimeout(resolveWait, 180));
+  assert.equal(await orbitPosition(), reducedPosition, 'Reduced-motion preference was ignored');
+  await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'no-preference' }] });
+  await waitFor("document.getElementById('motion').textContent === 'Pause motion'");
+  await new Promise(resolveWait => setTimeout(resolveWait, 180));
+  assert.notEqual(await orbitPosition(), reducedPosition, 'Live motion preference changes were ignored');
   assert.deepEqual(exceptions, [], 'Browser reported JavaScript errors');
   assert.deepEqual(requests.filter(url => /^https?:/.test(url)), [], 'Offline chart made external network requests');
   assert.ok(!browserFailure);
-  console.log('Org chart browser checks passed: 172 exact skills, search, filters, reader, references, copy fallback, themes, mobile, offline and index redirect.');
+  console.log('Org chart browser checks passed: orbital animation, pause/resume, hover hold, department selection, skill activation, reduced motion, 172 exact skills, search, filters, reader, copy, themes, mobile and offline.');
 } finally {
   if (socket?.readyState === WebSocket.OPEN) {
     socket.send(JSON.stringify({ id: ++nextId, method: 'Browser.close' }));

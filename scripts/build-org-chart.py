@@ -169,6 +169,56 @@ dialog::backdrop { background:var(--cp-overlay); }
 .reader-content { padding:20px; }
 .reader-content pre { white-space:pre-wrap; overflow-wrap:anywhere; font-size:13px; line-height:1.7; margin:0; }
 .reader-content h3 { border-top:1px solid var(--cp-border); padding-top:20px; margin-top:24px; }
+.orbit-shell { display:grid; grid-template-columns:minmax(0,1fr) 260px; gap:0; margin:16px 0 24px; background:var(--cp-bg-elevated); border:1px solid var(--cp-border); border-radius:16px; overflow:hidden; }
+.orbit-stage { min-width:0; position:relative; }
+#orbit { display:block; width:100%; height:auto; overflow:visible; }
+.orbit-ring { fill:none; stroke:var(--cp-border); stroke-width:1; }
+.orbit-ring.dashed { stroke-dasharray:3 9; }
+.orbit-spoke { stroke:var(--cp-border); stroke-width:1; opacity:.55; }
+.orbit-spoke.selected { stroke:var(--cp-accent); opacity:.7; }
+.orbit-connection { fill:none; stroke:var(--cp-accent); stroke-width:1; opacity:.2; }
+.orbit-dept { cursor:pointer; }
+.orbit-dept .node { fill:var(--cp-surface); stroke:var(--cp-border-strong); stroke-width:1.5; }
+.orbit-dept.reviewer .node { stroke:var(--cp-accent); stroke-dasharray:3 3; }
+.orbit-dept.selected .node,.orbit-dept:hover .node,.orbit-dept:focus .node { fill:var(--cp-accent-soft); stroke:var(--cp-accent); stroke-width:2.5; }
+.orbit-dept text { fill:var(--cp-text); font:600 12px "Segoe UI",Aptos,Calibri,sans-serif; text-anchor:middle; pointer-events:none; }
+.orbit-dept .glyph { stroke:var(--cp-text-muted); fill:none; stroke-width:1.5; stroke-linecap:round; stroke-linejoin:round; pointer-events:none; }
+.orbit-dept.selected .glyph { stroke:var(--cp-accent); }
+.orbit-skill { cursor:pointer; }
+.orbit-skill .hit { fill:var(--cp-bg); fill-opacity:0; stroke:none; }
+.orbit-skill .dot { fill:var(--cp-border-strong); stroke:var(--cp-bg-elevated); stroke-width:1; pointer-events:none; }
+.orbit-skill.selected .dot { fill:var(--cp-accent); }
+.orbit-skill:hover .dot,.orbit-skill:focus .dot { fill:var(--cp-accent); stroke:var(--cp-text); stroke-width:2; }
+.orbit-dept.dim,.orbit-skill.dim { opacity:.18; }
+.orbit-dept.filtered,.orbit-skill.filtered { opacity:.08; pointer-events:none; }
+.orbit-dept:focus,.orbit-skill:focus,#orbit-ceo:focus { outline:none; }
+.orbit-dept:focus .node,#orbit-ceo:focus .core { stroke:var(--cp-accent); stroke-width:4; }
+.orbit-skill:focus .dot { r:7; }
+#orbit-ceo { cursor:pointer; }
+.ceo-halo { fill:var(--cp-accent-soft); stroke:var(--cp-accent); stroke-width:1; opacity:.6; }
+.ceo-core { fill:var(--cp-surface); stroke:var(--cp-accent); stroke-width:2; }
+.ceo-title { fill:var(--cp-text); text-anchor:middle; font:700 28px "Segoe UI",Aptos,Calibri,sans-serif; }
+.ceo-subtitle { fill:var(--cp-text-muted); text-anchor:middle; font:11px Consolas,"Courier New",monospace; letter-spacing:2px; }
+.orbit-caption { fill:var(--cp-text-soft); text-anchor:middle; font:11px Consolas,"Courier New",monospace; letter-spacing:2px; }
+.orbit-sidebar { border-left:1px solid var(--cp-border); padding:24px 20px; min-width:0; }
+.orbit-sidebar h2 { margin:12px 0 4px; font-size:22px; line-height:1.2; }
+.orbit-sidebar p { color:var(--cp-text-muted); font-size:13px; }
+.orbit-sidebar select { width:100%; background:var(--cp-surface); color:var(--cp-text); border:1px solid var(--cp-border-strong); border-radius:0.625rem; padding:8px; margin:12px 0; }
+.orbit-sidebar .install { display:block; padding:10px; }
+.orbit-sidebar .install code { display:block; font-size:11px; margin-bottom:8px; }
+.orbit-legend { display:flex; gap:16px; flex-wrap:wrap; font-size:11px; color:var(--cp-text-muted); margin-top:20px; }
+.legend-dot { display:inline-block; width:7px; height:7px; border-radius:50%; background:var(--cp-accent); margin-right:5px; }
+.legend-dot.neutral { background:var(--cp-border-strong); }
+#orbit-preview { padding:12px; background:var(--cp-surface); border:1px solid var(--cp-border); border-radius:0.625rem; margin:16px 0; min-height:92px; }
+#orbit-preview b { display:block; font-size:13px; overflow-wrap:anywhere; }
+#orbit-preview span { display:block; font-size:12px; color:var(--cp-text-muted); margin-top:4px; }
+#orbit-skill-list { max-height:240px; overflow:auto; margin-top:16px; }
+#orbit-skill-list button { display:block; width:100%; border:0; background:none; color:var(--cp-text-muted); text-align:left; padding:8px 0; font-size:12px; overflow-wrap:anywhere; }
+#orbit-skill-list button:hover { color:var(--cp-accent); }
+.explorer-title { font-size:20px; margin:28px 0 0; }
+.use summary { cursor:pointer; font-weight:600; }
+.use[open] summary { margin-bottom:16px; }
+@media (max-width:900px) { .orbit-shell { grid-template-columns:1fr; } .orbit-sidebar { border-left:0; border-top:1px solid var(--cp-border); } #orbit-skill-list { max-height:160px; } }
 @media (max-width:1000px) { .grid { grid-template-columns:repeat(3,minmax(0,1fr)); } }
 @media (max-width:760px) { .grid { grid-template-columns:repeat(2,minmax(0,1fr)); } .rail-cards { grid-template-columns:1fr; } }
 @media (max-width:480px) { .wrap { padding:24px 16px 40px; } .grid { grid-template-columns:1fr; } .figures { gap:20px; } .masthead { flex-wrap:wrap; } }
@@ -177,13 +227,58 @@ dialog::backdrop { background:var(--cp-overlay); }
 <body>
 <main class="wrap">
   <header class="masthead">
-    <div><div class="eyebrow">__REPO__</div><h1>The org chart</h1><span class="badge">Private repository · Offline-ready</span></div>
+    <div><div class="eyebrow">__REPO__</div><h1>Your expertise, in orbit.</h1><span class="badge">Private repository · Offline-ready</span></div>
     <button class="btn" id="theme" aria-label="Switch color theme">Switch theme</button>
   </header>
-  <p class="lede">Your company-shaped library of expertise. Explore departments, search every skill,
-    and read the actual instructions and references without leaving this page.</p>
+  <p class="lede">One center of gravity. Sixteen departments. Every skill within reach.
+    Select an orbit, follow a specialist, and open its instructions without leaving the page.</p>
   <div class="figures" id="figures"></div>
-  <section class="use" aria-labelledby="using">
+  <section class="controls" aria-label="Chart controls">
+    <input id="q" type="search" aria-label="Search skills and departments" placeholder="Search skills — threat, pricing, backup..." autocomplete="off">
+    <button class="btn" id="revonly" aria-pressed="false">Reviewers only</button>
+    <button class="btn" id="motion" aria-pressed="false">Pause motion</button>
+    <button class="btn" id="expand">Expand all</button>
+    <button class="btn" id="reset">Reset</button>
+    <span id="count" role="status" aria-live="polite"></span>
+  </section>
+  <section class="orbit-shell" aria-label="Orbital organization explorer">
+    <div class="orbit-stage">
+      <svg id="orbit" viewBox="0 0 900 900" role="group" aria-labelledby="orbit-title orbit-description">
+        <title id="orbit-title">CEO-centered orbital organization</title>
+        <desc id="orbit-description">Departments revolve around the CEO. Skills revolve on the outer ring.
+          Hover or focus to hold motion. Select a department to highlight its skills, or activate a skill to read it.</desc>
+        <circle class="orbit-ring dashed" cx="450" cy="450" r="120"/>
+        <circle class="orbit-ring" cx="450" cy="450" r="255"/>
+        <circle class="orbit-ring dashed" cx="450" cy="450" r="310"/>
+        <circle class="orbit-ring" cx="450" cy="450" r="370"/>
+        <g id="orbit-spokes" aria-hidden="true"></g>
+        <g id="orbit-connections" aria-hidden="true"></g>
+        <g id="orbit-skills"></g>
+        <g id="orbit-departments"></g>
+        <g id="orbit-ceo" transform="translate(450 450)" role="button" tabindex="0" aria-label="CEO: show the whole organization">
+          <circle class="ceo-halo" r="91"/><circle class="ceo-core core" r="73"/>
+          <text class="ceo-subtitle" y="-25">CENTER OF GRAVITY</text>
+          <text class="ceo-title" y="12">CEO</text>
+          <text class="ceo-subtitle" y="38">DIRECTION + CAPITAL</text>
+        </g>
+        <text class="orbit-caption" x="450" y="35">DEPARTMENTS / INNER ORBIT</text>
+        <text class="orbit-caption" x="450" y="875">SKILLS / OUTER ORBIT</text>
+      </svg>
+    </div>
+    <aside class="orbit-sidebar" aria-label="Selected department">
+      <div class="eyebrow">Explore the constellation</div>
+      <label for="orbit-select" class="src">Choose a department</label>
+      <select id="orbit-select"><option value="">Whole organization</option></select>
+      <h2 id="orbit-heading">Everything connects.</h2>
+      <p id="orbit-detail">The CEO anchors the center. Departments move on the inner ring; all 172 skills revolve outside.</p>
+      <div id="orbit-preview"><b id="orbit-preview-title">Follow your curiosity</b><span id="orbit-preview-text">Hover to hold the orbits still. Click a department to reveal its skills. Click a skill to read it.</span></div>
+      <div class="install" id="orbit-install" hidden><code id="orbit-command"></code><button class="copy" id="orbit-copy">Copy install command</button></div>
+      <div class="orbit-legend"><span><i class="legend-dot"></i>Selected / reviewer</span><span><i class="legend-dot neutral"></i>Skill</span></div>
+      <div id="orbit-skill-list" aria-label="Selected department skills"></div>
+    </aside>
+  </section>
+  <details class="use" aria-labelledby="using">
+    <summary>Marketplace, installation, and guides</summary>
     <h2 id="using">Use your marketplace</h2>
     <p>Authenticate Git with an account that can access this private repository, then add the marketplace once.</p>
     <div class="install"><code>/plugin marketplace add __REPO__</code><button class="copy" data-copy="/plugin marketplace add __REPO__">Copy</button></div>
@@ -196,17 +291,9 @@ dialog::backdrop { background:var(--cp-overlay); }
       <a class="btn" href="__REPO_URL__" target="_blank" rel="noopener">GitHub repository</a>
       <a class="btn" href="__REPO_URL__/issues" target="_blank" rel="noopener">Report an issue</a>
     </div>
-  </section>
-  <section class="controls" aria-label="Chart controls">
-    <input id="q" type="search" aria-label="Search skills and departments" placeholder="Search skills — threat, pricing, backup..." autocomplete="off">
-    <button class="btn" id="revonly" aria-pressed="false">Reviewers only</button>
-    <button class="btn" id="expand">Expand all</button>
-    <button class="btn" id="reset">Reset</button>
-    <span id="count" role="status" aria-live="polite"></span>
-  </section>
+  </details>
+  <h2 class="explorer-title">Department explorer</h2>
   <div class="top">
-    <div class="ceo"><b>Chief Executive</b><span>Direction · Capital · Cross-functional decisions</span></div>
-    <div class="stem" id="stem"></div>
     <section class="rail" id="rail" aria-label="Independent reviewer departments">
       <div class="rail-label">Independent reviewers report to the chief executive</div>
       <p class="rail-note">Security and Legal &amp; Risk review other departments' work.
@@ -259,6 +346,7 @@ function openReader(title, doc) {
   }
   reader.showModal();
   reader.scrollTop = 0;
+  manageMotion();
 }
 document.getElementById('reader-close').addEventListener('click', () => reader.close());
 document.querySelectorAll('[data-doc]').forEach(button => button.addEventListener('click', () => {
@@ -350,11 +438,11 @@ function apply() {
   }
   const railVisible = DEPTS.some(d => d.reviewer && !cards.get(d.slug).hidden);
   document.getElementById('rail').hidden = !railVisible;
-  document.getElementById('stem').hidden = !railVisible;
   document.getElementById('count').textContent =
     `${shown} skill${shown === 1 ? '' : 's'} in ${departments} department${departments === 1 ? '' : 's'}`;
   document.getElementById('empty').hidden = departments !== 0;
   syncExpand();
+  updateOrbit();
 }
 q.addEventListener('input', apply);
 revBtn.addEventListener('click', () => {
@@ -367,7 +455,7 @@ expandBtn.addEventListener('click', () => {
 });
 document.getElementById('reset').addEventListener('click', () => {
   q.value = ''; revBtn.setAttribute('aria-pressed', 'false');
-  cards.forEach(el => setOpen(el, false)); apply();
+  cards.forEach(el => setOpen(el, false)); selectDepartment(''); apply();
 });
 document.getElementById('theme').addEventListener('click', () => {
   const root = document.documentElement;
@@ -378,7 +466,215 @@ document.addEventListener('keydown', event => {
     event.preventDefault(); q.focus();
   }
 });
+
+const orbit = document.getElementById('orbit');
+const motionBtn = document.getElementById('motion');
+const orbitSelect = document.getElementById('orbit-select');
+const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+const orbitDepartments = new Map();
+const orbitSkills = [];
+const orbitSpokes = new Map();
+let selectedDepartment = '';
+let motionPaused = reducedMotion.matches;
+let motionChosen = false;
+let orbitHovered = false;
+let orbitFocused = false;
+let orbitFrame = null;
+let lastFrame = null;
+let departmentAngle = 0;
+let skillAngle = 0;
+const labels = {
+  executive:'Office of the CEO', technology:'Technology', security:'Security',
+  'it-operations':'IT Operations', product:'Product', marketing:'Marketing',
+  'demand-generation':'Demand Gen', revenue:'Revenue', finance:'Finance',
+  operations:'Operations', pmo:'PMO', 'customer-experience':'Customer Experience',
+  'data-analytics':'Data & Analytics', 'corporate-strategy':'Strategy',
+  people:'People', 'legal-risk':'Legal & Risk'
+};
+function svgElement(tag, attributes = {}) {
+  const el = document.createElementNS('http://www.w3.org/2000/svg', tag);
+  for (const [name, value] of Object.entries(attributes)) el.setAttribute(name, value);
+  return el;
+}
+function activateWithKeyboard(el, action) {
+  el.addEventListener('click', action);
+  el.addEventListener('keydown', event => {
+    if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); action(); }
+  });
+}
+function preview(title, text) {
+  document.getElementById('orbit-preview-title').textContent = title;
+  document.getElementById('orbit-preview-text').textContent = text;
+}
+let skillIndex = 0;
+DEPTS.forEach((d, index) => {
+  const option = document.createElement('option');
+  option.value = d.slug; option.textContent = d.title; orbitSelect.append(option);
+  const spoke = svgElement('line', {class:'orbit-spoke', x1:450, y1:450});
+  document.getElementById('orbit-spokes').append(spoke);
+  orbitSpokes.set(d.slug, spoke);
+  const group = svgElement('g', {
+    class:'orbit-dept' + (d.reviewer ? ' reviewer' : ''), role:'button', tabindex:0,
+    'aria-label':`${d.title}: ${d.skills.length} skills. Select department.`,
+    'aria-pressed':'false', 'data-department':d.slug
+  });
+  group.append(svgElement('circle', {class:'node', r:25}));
+  const glyph = svgElement('path', {class:'glyph', d:d.glyph, transform:'translate(-12 -12)'});
+  group.append(glyph);
+  const label = svgElement('text', {y:45});
+  label.textContent = labels[d.slug] || d.title;
+  group.append(label);
+  const title = svgElement('title'); title.textContent = `${d.title} · ${d.exec}`; group.append(title);
+  activateWithKeyboard(group, () => selectDepartment(selectedDepartment === d.slug ? '' : d.slug));
+  const showDepartment = () => preview(d.title, `${d.exec} · ${d.skills.length} skills${d.reviewer ? ' · Independent reviewer' : ''}`);
+  group.addEventListener('pointerenter', showDepartment);
+  group.addEventListener('focus', showDepartment);
+  document.getElementById('orbit-departments').append(group);
+  orbitDepartments.set(d.slug, {el:group, angle:index * Math.PI * 2 / DEPTS.length - Math.PI / 2});
+  d.skills.forEach((s, i) => {
+    const node = svgElement('g', {
+      class:'orbit-skill', role:'button', tabindex:0, 'data-department':d.slug,
+      'data-skill':s.name, 'aria-label':`${d.slug}:${s.name}. Read skill instructions.`
+    });
+    node.append(svgElement('circle', {class:'hit', r:7}), svgElement('circle', {class:'dot', r:3.5}));
+    const title = svgElement('title'); title.textContent = `${d.slug}:${s.name}`; node.append(title);
+    activateWithKeyboard(node, () => openReader(`${d.slug}:${s.name}`, s));
+    const showSkill = () => preview(`${d.slug}:${s.name}`, s.summary);
+    node.addEventListener('pointerenter', showSkill);
+    node.addEventListener('focus', showSkill);
+    document.getElementById('orbit-skills').append(node);
+    orbitSkills.push({el:node, department:d.slug, index:i, angle:skillIndex++ * Math.PI * 2 / total - Math.PI / 2});
+  });
+});
+function selectDepartment(slug) {
+  selectedDepartment = slug;
+  orbitSelect.value = slug;
+  const d = DEPTS.find(department => department.slug === slug);
+  document.getElementById('orbit-heading').textContent = d ? d.title : 'Everything connects.';
+  document.getElementById('orbit-detail').textContent = d
+    ? `${d.exec} · ${d.skills.length} skills${d.reviewer ? ' · Independent reviewer' : ''}. Highlighted skills on the outer orbit belong to this department.`
+    : `The CEO anchors the center. Departments move on the inner ring; all ${total} skills revolve outside.`;
+  document.getElementById('orbit-install').hidden = !d;
+  if (d) {
+    document.getElementById('orbit-command').textContent = `/plugin install ${d.slug}@${MARKETPLACE}`;
+    preview(d.title, 'Choose a highlighted point or a skill below to read its instructions.');
+  } else {
+    preview('Follow your curiosity', 'Hover to hold the orbits still. Click a department to reveal its skills. Click a skill to read it.');
+  }
+  const list = document.getElementById('orbit-skill-list');
+  list.replaceChildren();
+  for (const s of d?.skills || []) {
+    const button = document.createElement('button');
+    button.textContent = s.name;
+    button.addEventListener('click', () => openReader(`${d.slug}:${s.name}`, s));
+    list.append(button);
+  }
+  updateOrbit();
+}
+activateWithKeyboard(document.getElementById('orbit-ceo'), () => {
+  q.value = ''; revBtn.setAttribute('aria-pressed', 'false'); selectDepartment(''); apply();
+});
+orbitSelect.addEventListener('change', () => selectDepartment(orbitSelect.value));
+document.getElementById('orbit-copy').addEventListener('click', event =>
+  copyCommand(event.currentTarget, document.getElementById('orbit-command').textContent));
+function updateOrbit() {
+  if (selectedDepartment && cards.get(selectedDepartment).hidden) {
+    selectDepartment(''); return;
+  }
+  for (const d of DEPTS) {
+    const group = orbitDepartments.get(d.slug).el;
+    const selected = d.slug === selectedDepartment;
+    const filtered = cards.get(d.slug).hidden;
+    group.classList.toggle('selected', selected);
+    group.classList.toggle('dim', !!selectedDepartment && !selected);
+    group.classList.toggle('filtered', filtered);
+    group.setAttribute('aria-pressed', String(selected));
+    group.setAttribute('aria-hidden', String(filtered));
+    group.setAttribute('tabindex', filtered ? '-1' : '0');
+    orbitSpokes.get(d.slug).classList.toggle('selected', selected);
+    orbitSpokes.get(d.slug).style.opacity = filtered ? '0' : '';
+    orbitSelect.querySelector(`option[value="${d.slug}"]`).disabled = filtered;
+  }
+  for (const s of orbitSkills) {
+    const card = cards.get(s.department);
+    const filtered = card.hidden || card.querySelectorAll('li')[s.index].hidden;
+    const selected = s.department === selectedDepartment;
+    s.el.classList.toggle('selected', selected);
+    s.el.classList.toggle('dim', !!selectedDepartment && !selected);
+    s.el.classList.toggle('filtered', filtered);
+    s.el.setAttribute('aria-hidden', String(filtered));
+    s.el.setAttribute('tabindex', filtered ? '-1' : '0');
+    s.el.querySelector('.dot').setAttribute('r', selected ? '6' : '3.5');
+  }
+  const connections = document.getElementById('orbit-connections');
+  connections.replaceChildren();
+  for (const s of orbitSkills.filter(s => s.department === selectedDepartment && !s.el.classList.contains('filtered'))) {
+    const line = svgElement('path', {class:'orbit-connection'});
+    connections.append(line);
+    s.connection = line;
+  }
+  positionOrbits();
+}
+function positionOrbits() {
+  for (const d of DEPTS) {
+    const node = orbitDepartments.get(d.slug);
+    const angle = node.angle + departmentAngle;
+    node.x = 450 + Math.cos(angle) * 255;
+    node.y = 450 + Math.sin(angle) * 255;
+    node.el.setAttribute('transform', `translate(${node.x.toFixed(2)} ${node.y.toFixed(2)})`);
+    const spoke = orbitSpokes.get(d.slug);
+    spoke.setAttribute('x2', node.x); spoke.setAttribute('y2', node.y);
+  }
+  for (const s of orbitSkills) {
+    const angle = s.angle + skillAngle;
+    const x = 450 + Math.cos(angle) * 370, y = 450 + Math.sin(angle) * 370;
+    s.el.setAttribute('transform', `translate(${x.toFixed(2)} ${y.toFixed(2)})`);
+    if (s.connection?.isConnected) {
+      const d = orbitDepartments.get(s.department);
+      s.connection.setAttribute('d', `M${d.x},${d.y} Q450,450 ${x},${y}`);
+    }
+  }
+}
+function canAnimate() {
+  return !motionPaused && !orbitHovered && !orbitFocused && !reader.open && !document.hidden;
+}
+function animateOrbit(timestamp) {
+  orbitFrame = null;
+  if (!canAnimate()) { lastFrame = null; return; }
+  const delta = lastFrame === null ? 0 : Math.min((timestamp - lastFrame) / 1000, .1);
+  lastFrame = timestamp;
+  departmentAngle = (departmentAngle + delta * .07) % (Math.PI * 2);
+  skillAngle = (skillAngle - delta * .035) % (Math.PI * 2);
+  positionOrbits();
+  orbitFrame = requestAnimationFrame(animateOrbit);
+}
+function manageMotion() {
+  motionBtn.setAttribute('aria-pressed', String(motionPaused));
+  motionBtn.textContent = motionPaused ? 'Resume motion' : 'Pause motion';
+  if (!canAnimate()) {
+    if (orbitFrame !== null) cancelAnimationFrame(orbitFrame);
+    orbitFrame = null; lastFrame = null;
+  } else if (orbitFrame === null) {
+    lastFrame = null; orbitFrame = requestAnimationFrame(animateOrbit);
+  }
+}
+motionBtn.addEventListener('click', () => {
+  motionPaused = !motionPaused; motionChosen = true; manageMotion();
+});
+orbit.addEventListener('pointerenter', () => { orbitHovered = true; manageMotion(); });
+orbit.addEventListener('pointerleave', () => { orbitHovered = false; manageMotion(); });
+orbit.addEventListener('focusin', () => { orbitFocused = true; manageMotion(); });
+orbit.addEventListener('focusout', () => queueMicrotask(() => {
+  orbitFocused = orbit.contains(document.activeElement); manageMotion();
+}));
+reader.addEventListener('close', manageMotion);
+document.addEventListener('visibilitychange', manageMotion);
+reducedMotion.addEventListener('change', event => {
+  if (!motionChosen) motionPaused = event.matches;
+  manageMotion();
+});
 apply();
+manageMotion();
 </script>
 </body>
 </html>
