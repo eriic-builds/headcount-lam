@@ -23,6 +23,8 @@ The skills are identical. Only the manifests differ, and both are generated from
 
 Every check CI runs, in one script — the workflow calls this same file, so the two cannot drift. Stage new files first: the surface guard reads `git ls-files`, so an unstaged file is invisible to it and the check passes locally then fails in CI.
 
+Requires Python 3.11+, Node.js 24+, Git Bash on Windows, and a Chromium browser. Set `HEADCOUNT_BROWSER` if the browser is not found automatically. The org chart itself needs only a browser; it opens directly from `docs/org-chart.html`.
+
 ## Rules that are enforced rather than suggested
 
 - **One owner per path.** `docs/AGENT-SURFACES.md` maps every tracked path to exactly one agent, and no two owners may claim the same path. A new department adds its roster row, its surface block and its charter in the same change.

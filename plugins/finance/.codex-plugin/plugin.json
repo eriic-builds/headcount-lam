@@ -3,9 +3,9 @@
   "version": "1.0.0",
   "description": "Financial modeling, budgeting and forecasting, unit economics, and financial decision support.",
   "author": {
-    "name": "Chris Brock"
+    "name": "Headcount contributors"
   },
-  "repository": "https://github.com/cbrock84/headcount",
+  "repository": "https://github.com/eriic-builds/headcount-lam",
   "license": "MIT",
   "keywords": [
     "finance",
@@ -19,6 +19,6 @@
     "category": "Productivity",
     "shortDescription": "Finance, as an installable department",
     "longDescription": "Financial modeling, budgeting and forecasting, unit economics, and financial decision support.",
-    "developerName": "Chris Brock"
+    "developerName": "Headcount contributors"
   }
 }

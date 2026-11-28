@@ -3,9 +3,9 @@
   "version": "1.0.0",
   "description": "Architecture, engineering delivery, development discipline, debugging, review, and AI and automation systems.",
   "author": {
-    "name": "Chris Brock"
+    "name": "Headcount contributors"
   },
-  "repository": "https://github.com/cbrock84/headcount",
+  "repository": "https://github.com/eriic-builds/headcount-lam",
   "license": "MIT",
   "keywords": [
     "engineering",
@@ -20,6 +20,6 @@
     "category": "Productivity",
     "shortDescription": "Technology, as an installable department",
     "longDescription": "Architecture, engineering delivery, development discipline, debugging, review, and AI and automation systems.",
-    "developerName": "Chris Brock"
+    "developerName": "Headcount contributors"
   }
 }

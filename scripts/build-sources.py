@@ -196,7 +196,7 @@ def targets():
         path = checker.skill_path(department, skill)
         if not path:
             continue  # check-sources.py reports this; emitting is not the place to fail on it
-        out[os.path.join(os.path.dirname(path), "references", "sources.md")] = render(ref, entries)
+        out[os.path.join(os.path.dirname(path), "references", "sources.md").replace(os.sep, "/")] = render(ref, entries)
     return out
 
 
@@ -208,8 +208,9 @@ def main():
     wanted = targets()
     # A skill that loses its last source must lose the file too, or the catalog and the tree
     # disagree in the one direction a content comparison cannot see.
-    existing = (set(glob.glob("plugins/*/skills/*/references/sources.md"))
-                | set(glob.glob("verticals/*/skills/*/*/references/sources.md")))
+    existing = {p.replace(os.sep, "/") for p in
+                glob.glob("plugins/*/skills/*/references/sources.md")
+                + glob.glob("verticals/*/skills/*/*/references/sources.md")}
     stale = sorted(existing - set(wanted))
 
     if args.check:

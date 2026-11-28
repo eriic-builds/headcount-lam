@@ -104,7 +104,7 @@ def reachable(entries):
             if not url:
                 continue
             request = urllib.request.Request(url, method="GET", headers={
-                "User-Agent": "headcount-source-catalog/1.0 (+https://github.com/cbrock84/headcount)"
+                "User-Agent": "headcount-lam-source-catalog/1.0 (+https://github.com/eriic-builds/headcount-lam)"
             })
             try:
                 with urllib.request.urlopen(request, timeout=30) as response:

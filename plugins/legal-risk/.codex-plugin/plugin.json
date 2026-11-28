@@ -3,9 +3,9 @@
   "version": "1.0.0",
   "description": "Contract review, privacy and data protection, enterprise risk, corporate governance, compliance, and audit readiness. Reviewer-class: its findings are not overrulable by the department under review.",
   "author": {
-    "name": "Chris Brock"
+    "name": "Headcount contributors"
   },
-  "repository": "https://github.com/cbrock84/headcount",
+  "repository": "https://github.com/eriic-builds/headcount-lam",
   "license": "MIT",
   "keywords": [
     "legal",
@@ -20,6 +20,6 @@
     "category": "Productivity",
     "shortDescription": "Legal & Risk, as an installable department",
     "longDescription": "Contract review, privacy and data protection, enterprise risk, corporate governance, compliance, and audit readiness. Reviewer-class: its findings are not overrulable by the department under review.",
-    "developerName": "Chris Brock"
+    "developerName": "Headcount contributors"
   }
 }

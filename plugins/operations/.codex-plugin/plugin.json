@@ -3,9 +3,9 @@
   "version": "1.0.0",
   "description": "Program management, process design, vendor and supplier management, and operational delivery.",
   "author": {
-    "name": "Chris Brock"
+    "name": "Headcount contributors"
   },
-  "repository": "https://github.com/cbrock84/headcount",
+  "repository": "https://github.com/eriic-builds/headcount-lam",
   "license": "MIT",
   "keywords": [
     "operations",
@@ -19,6 +19,6 @@
     "category": "Productivity",
     "shortDescription": "Operations, as an installable department",
     "longDescription": "Program management, process design, vendor and supplier management, and operational delivery.",
-    "developerName": "Chris Brock"
+    "developerName": "Headcount contributors"
   }
 }

@@ -28,8 +28,8 @@ publisher.
 """
 
 [repo]
-url = "https://github.com/cbrock84/headcount-education"
-upstream = "https://github.com/cbrock84/headcount"
+url = "https://github.com/eriic-builds/headcount-lam"
+upstream = "https://github.com/eriic-builds/headcount-lam"
 
 [[department]]
 name = "education"

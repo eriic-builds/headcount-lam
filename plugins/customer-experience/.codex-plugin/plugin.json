@@ -3,9 +3,9 @@
   "version": "1.0.0",
   "description": "Support operations, escalation management, voice of customer, and self-service. Owns what the customer experiences after the sale.",
   "author": {
-    "name": "Chris Brock"
+    "name": "Headcount contributors"
   },
-  "repository": "https://github.com/cbrock84/headcount",
+  "repository": "https://github.com/eriic-builds/headcount-lam",
   "license": "MIT",
   "keywords": [
     "support",
@@ -20,6 +20,6 @@
     "category": "Productivity",
     "shortDescription": "Customer Experience, as an installable department",
     "longDescription": "Support operations, escalation management, voice of customer, and self-service. Owns what the customer experiences after the sale.",
-    "developerName": "Chris Brock"
+    "developerName": "Headcount contributors"
   }
 }

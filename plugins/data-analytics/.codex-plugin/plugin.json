@@ -3,9 +3,9 @@
   "version": "1.0.0",
   "description": "Data governance, warehouse and semantic modeling, business intelligence, and AI/ML governance.",
   "author": {
-    "name": "Chris Brock"
+    "name": "Headcount contributors"
   },
-  "repository": "https://github.com/cbrock84/headcount",
+  "repository": "https://github.com/eriic-builds/headcount-lam",
   "license": "MIT",
   "keywords": [
     "data",
@@ -21,6 +21,6 @@
     "category": "Productivity",
     "shortDescription": "Data & Analytics, as an installable department",
     "longDescription": "Data governance, warehouse and semantic modeling, business intelligence, and AI/ML governance.",
-    "developerName": "Chris Brock"
+    "developerName": "Headcount contributors"
   }
 }

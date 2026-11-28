@@ -21,3 +21,9 @@ jobs:
           node-version: "24"
       # Same entry point as `./scripts/check-all.sh` locally, so the two cannot drift.
       - run: ./scripts/check-all.sh
+      - name: Save the offline interactive org chart
+        uses: actions/upload-artifact@v4
+        with:
+          name: headcount-lam-org-chart
+          path: docs/org-chart.html
+          if-no-files-found: ignore

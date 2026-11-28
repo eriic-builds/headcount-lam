@@ -1,4 +1,4 @@
-<h1 align="center">headcount</h1>
+<h1 align="center">headcount-lam</h1>
 
 <p align="center"><b>Add a department, not a prompt.</b></p>
 
@@ -10,17 +10,10 @@
   <a href="LICENSE"><img alt="MIT licensed" src="https://img.shields.io/badge/license-MIT-3F4B5B?style=flat-square"></a>
 </p>
 
-<p align="center">
-  <a href="https://github.com/cbrock84/headcount/actions/workflows/checks.yml"><img alt="Checks" src="https://img.shields.io/github/actions/workflow/status/cbrock84/headcount/checks.yml?style=flat-square&label=checks"></a>
-  <a href="https://github.com/cbrock84/headcount/stargazers"><img alt="Stars" src="https://img.shields.io/github/stars/cbrock84/headcount?style=flat-square&color=3F4B5B"></a>
-  <a href="https://github.com/cbrock84/headcount/graphs/contributors"><img alt="Contributors" src="https://img.shields.io/github/contributors/cbrock84/headcount?style=flat-square&color=3F4B5B"></a>
-  <img alt="Last commit" src="https://img.shields.io/github/last-commit/cbrock84/headcount?style=flat-square&color=3F4B5B">
-  <img alt="Visitors" src="https://visitor-badge.laobi.icu/badge?page_id=cbrock84.headcount&title=visitors&color=3F4B5B">
-  <a href="CONTRIBUTING.md"><img alt="PRs welcome" src="https://img.shields.io/badge/PRs-welcome-2EA043?style=flat-square"></a>
-</p>
+[Repository checks](https://github.com/eriic-builds/headcount-lam/actions/workflows/checks.yml) · [Contributing](CONTRIBUTING.md)
 
 <p align="center">
-  <a href="https://cbrock84.github.io/headcount/org-chart.html">
+  <a href="docs/org-chart.html">
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset="docs/assets/org-chart-dark.png">
       <img alt="The headcount org chart — 16 departments, 172 skills, searchable" src="docs/assets/org-chart-light.png" width="840">
@@ -29,8 +22,25 @@
 </p>
 
 <p align="center">
-  <a href="https://cbrock84.github.io/headcount/org-chart.html"><b>Open the interactive org chart</b></a> — search every skill, open a department, jump to the source.
+  <b>Interactive org chart</b> — search every skill, open a department, read the skill offline.
 </p>
+
+## Open the interactive chart
+
+GitHub displays HTML source, not the running page. Clone this private repository and open
+`docs/org-chart.html` in your browser; the chart is self-contained and needs no server,
+external fonts, analytics, or public hosting.
+
+```powershell
+gh repo clone eriic-builds/headcount-lam
+Set-Location headcount-lam
+Invoke-Item .\docs\org-chart.html
+```
+
+You can also download the `headcount-lam-org-chart` artifact from a successful
+[checks run](https://github.com/eriic-builds/headcount-lam/actions/workflows/checks.yml) and open the HTML file.
+Skill instructions, references, and the getting-started guide are embedded in the page.
+GitHub source links open this repository and require your normal GitHub access.
 
 An agent organization structured as a company: a chief executive over
 16 departments, 172 skills in total.
@@ -43,9 +53,13 @@ needs rather than all of them at once.
 **[Claude Code](https://claude.com/claude-code)**
 
 ```
-/plugin marketplace add cbrock84/headcount
+/plugin marketplace add eriic-builds/headcount-lam
 /plugin install security@headcount
 ```
+
+This is a private marketplace: authenticate Git with an account that can access the repository
+before installing. The marketplace namespace remains `headcount` for compatibility with
+the original department commands.
 
 **ChatGPT and Codex** — the same repository. Add it as a plugin marketplace, or drop the
 department you want into `.agents/skills/` in your own project.
@@ -429,7 +443,7 @@ docs/GETTING-STARTED.md        install, what to take first, and how to invoke a 
 docs/SOURCES.md                every source in the catalog, and what may be done with it
 docs/USE-CASES.md              situations worked end to end across departments
 docs/org-chart.html            interactive org chart, searchable across every skill
-docs/index.html                GitHub Pages entry point, redirects to the chart
+docs/index.html                local entry point, redirects to the chart
 ```
 
 Agents split by **exclusive write surface**, not by topic — a topic split has no checkable
@@ -450,38 +464,25 @@ matches it; the ChatGPT manifests match the Claude ones; every vertical emits a 
 passes its own checks; and every manifest parses. CI calls this same script, so local and CI
 cannot drift.
 
+Checks require Python 3.11+, Node.js 24+, Git Bash on Windows, and a Chromium browser.
+Set `HEADCOUNT_BROWSER` to the browser executable if it is not detected automatically.
+The browser checks exercise search, filters, the offline reader, copy fallback, and mobile layout.
+
 A new department needs its roster row in `docs/AGENT-SURFACES.md`, a surface block, a charter in
 `.claude/agents/`, and an entry in `.claude-plugin/marketplace.json` — all in the same change, or
 the check fails.
 
 ## Contributors
 
-<a href="https://github.com/cbrock84/headcount/graphs/contributors">
-  <img alt="Contributors to headcount" src="https://contrib.rocks/image?repo=cbrock84/headcount">
-</a>
-
 The ChatGPT and Codex support in this repository started as a contribution from
 [@adi-dibra](https://github.com/adi-dibra), who worked out that the same `SKILL.md` files load
 in both tools and that only the manifests differ.
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=cbrock84/headcount&type=Date&theme=dark">
-  <img alt="Star history" src="https://api.star-history.com/svg?repos=cbrock84/headcount&type=Date" width="600">
-</picture>
-
-## Writing
-
-Notes from building and running this, and from the day job — technology, security, AI, and the
-operating side of all three — go out at [cbrock84.substack.com](https://cbrock84.substack.com).
-
-The piece on why this is shaped like an org chart at all, and what broke before it was:
-[Giving AI agents an org chart](https://cbrock84.substack.com/p/giving-ai-agents-an-org-chart).
-
 ## License
 
-MIT — see [LICENSE](LICENSE). Every skill here was written for this repository.
+MIT — see [LICENSE](LICENSE). Original Headcount copyright and attribution are retained.
 
-Built by [Chris Brock](https://chrisbrock.io).
+Originally created by Chris Brock; this private adaptation is maintained by `eriic-builds`.
 
 ---
 

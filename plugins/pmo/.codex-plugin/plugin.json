@@ -3,9 +3,9 @@
   "version": "1.0.0",
   "description": "Enterprise program management office: portfolio governance, program and project delivery, dependencies and delivery risk, benefits realization, and adoption.",
   "author": {
-    "name": "Chris Brock"
+    "name": "Headcount contributors"
   },
-  "repository": "https://github.com/cbrock84/headcount",
+  "repository": "https://github.com/eriic-builds/headcount-lam",
   "license": "MIT",
   "keywords": [
     "pmo",
@@ -20,6 +20,6 @@
     "category": "Productivity",
     "shortDescription": "Program Management Office, as an installable department",
     "longDescription": "Enterprise program management office: portfolio governance, program and project delivery, dependencies and delivery risk, benefits realization, and adoption.",
-    "developerName": "Chris Brock"
+    "developerName": "Headcount contributors"
   }
 }

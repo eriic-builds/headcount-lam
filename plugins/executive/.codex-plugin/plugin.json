@@ -3,9 +3,9 @@
   "version": "1.0.0",
   "description": "Direction, capital and attention allocation, cross-functional arbitration, strategy validation, and the method for structuring the organization itself.",
   "author": {
-    "name": "Chris Brock"
+    "name": "Headcount contributors"
   },
-  "repository": "https://github.com/cbrock84/headcount",
+  "repository": "https://github.com/eriic-builds/headcount-lam",
   "license": "MIT",
   "keywords": [
     "strategy",
@@ -18,6 +18,6 @@
     "category": "Productivity",
     "shortDescription": "Office of the CEO, as an installable department",
     "longDescription": "Direction, capital and attention allocation, cross-functional arbitration, strategy validation, and the method for structuring the organization itself.",
-    "developerName": "Chris Brock"
+    "developerName": "Headcount contributors"
   }
 }

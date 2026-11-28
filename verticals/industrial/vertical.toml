@@ -29,8 +29,8 @@ to the core still reaches this repository on the next emit.
 """
 
 [repo]
-url = "https://github.com/cbrock84/headcount-industrial"
-upstream = "https://github.com/cbrock84/headcount"
+url = "https://github.com/eriic-builds/headcount-lam"
+upstream = "https://github.com/eriic-builds/headcount-lam"
 
 [emit]
 # Every core department ships. Nothing about demand generation or product stops applying to a

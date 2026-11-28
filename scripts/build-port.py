@@ -112,6 +112,10 @@ def agents_md(department_count, skill_count, titles_by_slug, order):
         "drift. Stage new files first: the surface guard reads `git ls-files`, so an unstaged file "
         "is invisible to it and the check passes locally then fails in CI.",
         "",
+        "Requires Python 3.11+, Node.js 24+, Git Bash on Windows, and a Chromium browser. "
+        "Set `HEADCOUNT_BROWSER` if the browser is not found automatically. "
+        "The org chart itself needs only a browser; it opens directly from `docs/org-chart.html`.",
+        "",
         "## Rules that are enforced rather than suggested",
         "",
         "- **One owner per path.** `docs/AGENT-SURFACES.md` maps every tracked path to exactly one "
@@ -153,7 +157,7 @@ def build():
     for department in order:
         claude_path = f"plugins/{department}/.claude-plugin/plugin.json"
         claude = json.load(open(os.path.join(ROOT, claude_path), encoding="utf-8"))
-        total += len(glob.glob(os.path.join(ROOT, "plugins", department, "skills", "*", "SKILL.md")))
+        total += len(glob.glob(os.path.join(glob.escape(ROOT), "plugins", department, "skills", "*", "SKILL.md")))
         wanted[f"plugins/{department}/.codex-plugin/plugin.json"] = json.dumps(
             codex_plugin(claude, titles_by_slug[department]), indent=2) + "\n"
 
@@ -183,7 +187,8 @@ def main():
     wanted = build()
     # A department removed from the tree must lose its Codex manifest too, or the marketplace
     # advertises a plugin that is not there.
-    stale = sorted(set(glob.glob("plugins/*/.codex-plugin/plugin.json")) - set(wanted))
+    stale = sorted({p.replace(os.sep, "/") for p in
+                    glob.glob("plugins/*/.codex-plugin/plugin.json")} - set(wanted))
 
     if args.check:
         drifted = [p for p, text in sorted(wanted.items())

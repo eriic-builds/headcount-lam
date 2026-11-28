@@ -153,7 +153,7 @@ def load_config(slug):
 def configured_verticals():
     return sorted(
         os.path.basename(os.path.dirname(p))
-        for p in glob.glob(os.path.join(VERTICALS, "*", "vertical.toml"))
+        for p in glob.glob(os.path.join(glob.escape(VERTICALS), "*", "vertical.toml"))
     )
 
 
@@ -167,7 +167,7 @@ def core_departments():
     """
     found = sorted(
         os.path.basename(os.path.dirname(os.path.dirname(m)))
-        for m in glob.glob(os.path.join(ROOT, "plugins", "*", ".claude-plugin", "plugin.json"))
+        for m in glob.glob(os.path.join(glob.escape(ROOT), "plugins", "*", ".claude-plugin", "plugin.json"))
     )
     manifest = json.load(open(os.path.join(ROOT, ".claude-plugin", "marketplace.json"), encoding="utf-8"))
     order = {p["name"]: n for n, p in enumerate(manifest["plugins"])}
@@ -198,12 +198,12 @@ def collect(slug):
     """
     base = os.path.join(VERTICALS, slug)
     skills = {}
-    for path in sorted(glob.glob(os.path.join(base, "skills", "*", "*", "SKILL.md"))):
+    for path in sorted(glob.glob(os.path.join(glob.escape(base), "skills", "*", "*", "SKILL.md"))):
         skill = os.path.basename(os.path.dirname(path))
         dept = os.path.basename(os.path.dirname(os.path.dirname(path)))
         skills[(dept, skill)] = path
     context = {}
-    for path in sorted(glob.glob(os.path.join(base, "context", "*", "*.md"))):
+    for path in sorted(glob.glob(os.path.join(glob.escape(base), "context", "*", "*.md"))):
         skill = os.path.basename(path)[: -len(".md")]
         dept = os.path.basename(os.path.dirname(path))
         context[(dept, skill)] = path
@@ -307,14 +307,14 @@ def emit(slug, config, out):
                     "name": dept,
                     "description": entry["description"],
                     "version": "1.0.0",
-                    "author": {"name": vertical.get("author", "Chris Brock")},
+                    "author": {"name": vertical.get("author", "Headcount contributors")},
                     "repository": repo["url"],
                     "keywords": entry.get("keywords", []),
                 }, handle, indent=2)
                 handle.write("\n")
         else:
             shutil.copytree(os.path.join(ROOT, "plugins", dept), dst)
-        for path in glob.glob(os.path.join(dst, "skills", "*", "SKILL.md")):
+        for path in glob.glob(os.path.join(glob.escape(dst), "skills", "*", "SKILL.md")):
             skill = os.path.basename(os.path.dirname(path))
             fragment = context.get((dept, skill))
             if fragment:
@@ -333,7 +333,7 @@ def emit(slug, config, out):
         manifest["keywords"] = sorted(set(manifest.get("keywords", [])) | set(vertical.get("keywords", [])))
         json.dump(manifest, open(manifest_path, "w", encoding="utf-8"), indent=2)
         open(manifest_path, "a", encoding="utf-8").write("\n")
-        counts[dept] = len(glob.glob(os.path.join(dst, "skills", "*", "SKILL.md")))
+        counts[dept] = len(glob.glob(os.path.join(glob.escape(dst), "skills", "*", "SKILL.md")))
 
     # Marketplace manifest, renamed and re-sourced.
     marketplace = json.load(open(os.path.join(ROOT, ".claude-plugin", "marketplace.json"), encoding="utf-8"))
@@ -346,7 +346,7 @@ def emit(slug, config, out):
             "source": f"./plugins/{e['name']}",
             "description": e["description"],
             "version": "1.0.0",
-            "author": {"name": vertical.get("author", "Chris Brock")},
+            "author": {"name": vertical.get("author", "Headcount contributors")},
             "keywords": e.get("keywords", []),
             "category": e.get("category", e["name"]),
         }
@@ -419,9 +419,12 @@ def readme(config, departments, counts, banner, name):
         "only the function you are asking about loads.",
         "",
         "```",
-        f"/plugin marketplace add {repo['url'].rstrip('/').split('github.com/')[-1]}",
+        f"/plugin marketplace add {'.' if repo['url'] == repo['upstream'] else repo['url'].rstrip('/').split('github.com/')[-1]}",
         f"/plugin install operations@{name}",
         "```",
+        "",
+        "Install this generated pack from its local directory. Its repository link points to the",
+        "private core, not a separately published vertical repository.",
         "",
         "## What this adds over the core",
         "",
@@ -475,7 +478,7 @@ def build(slug, verify):
         # out (no repository) or passes vacuously against zero tracked files.
         for command in (["git", "init", "-q", "."], ["git", "add", "-A"]):
             subprocess.run(command, cwd=out, check=True, capture_output=True)
-        result = subprocess.run(["./scripts/check-all.sh"], cwd=out, capture_output=True, text=True)
+        result = subprocess.run(["bash", "scripts/check-all.sh"], cwd=out, capture_output=True, text=True)
         if result.returncode != 0:
             print(f"  {name}: emitted repository fails its own checks")
             for line in (result.stdout + result.stderr).splitlines():

@@ -3,9 +3,9 @@
   "version": "1.0.0",
   "description": "Positioning, content strategy and production, social and video, brand voice, copywriting, PR, and partnerships.",
   "author": {
-    "name": "Chris Brock"
+    "name": "Headcount contributors"
   },
-  "repository": "https://github.com/cbrock84/headcount",
+  "repository": "https://github.com/eriic-builds/headcount-lam",
   "license": "MIT",
   "keywords": [
     "marketing",
@@ -20,6 +20,6 @@
     "category": "Productivity",
     "shortDescription": "Marketing, as an installable department",
     "longDescription": "Positioning, content strategy and production, social and video, brand voice, copywriting, PR, and partnerships.",
-    "developerName": "Chris Brock"
+    "developerName": "Headcount contributors"
   }
 }

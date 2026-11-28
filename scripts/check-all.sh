@@ -4,6 +4,17 @@ set -uo pipefail
 cd "$(dirname "$0")/.."
 
 fail=0
+if [ -n "${HEADCOUNT_PYTHON:-}" ]; then
+  python_bin="$HEADCOUNT_PYTHON"
+elif command -v python >/dev/null 2>&1; then
+  python_bin=python
+else
+  python_bin=python3
+fi
+python3() { "$python_bin" "$@"; }
+export python_bin
+export -f python3
+export PYTHONUTF8=1 PYTHONDONTWRITEBYTECODE=1
 
 # The surface guard reads `git ls-files`, so a new file that has not been staged is invisible to
 # it and the check passes locally then fails in CI. Warn rather than guess.
@@ -19,6 +30,8 @@ run() {
 
 run "Surface map is coherent" \
   node plugins/executive/skills/agent-hierarchy/scripts/agent-guard.mjs check
+run "Repository identity is current" \
+  python3 scripts/configure-repository.py --check
 run "Skill frontmatter is valid" \
   python3 scripts/validate-skills.py
 run "No third-party license text" \
@@ -29,6 +42,8 @@ run "Social card is current" \
   python3 scripts/build-social-card.py --check
 run "Org chart is current" \
   python3 scripts/build-org-chart.py --check
+run "Org chart works in a real browser" \
+  node scripts/test-org-chart.mjs
 run "Skill references resolve" \
   python3 scripts/check-skill-refs.py
 run "US English spelling" \

@@ -3,9 +3,9 @@
   "version": "1.0.0",
   "description": "Portfolio strategy, corporate development, strategic alliances, and scenario planning.",
   "author": {
-    "name": "Chris Brock"
+    "name": "Headcount contributors"
   },
-  "repository": "https://github.com/cbrock84/headcount",
+  "repository": "https://github.com/eriic-builds/headcount-lam",
   "license": "MIT",
   "keywords": [
     "strategy",
@@ -20,6 +20,6 @@
     "category": "Productivity",
     "shortDescription": "Corporate Strategy, as an installable department",
     "longDescription": "Portfolio strategy, corporate development, strategic alliances, and scenario planning.",
-    "developerName": "Chris Brock"
+    "developerName": "Headcount contributors"
   }
 }

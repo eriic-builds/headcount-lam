@@ -18,10 +18,14 @@ not write to your repository, add dependencies, or run anything on its own.
 Add the marketplace once:
 
 ```
-/plugin marketplace add cbrock84/headcount
+/plugin marketplace add eriic-builds/headcount-lam
 ```
 
 Then install departments one at a time:
+
+This marketplace is private. Authenticate Git with an account that can access
+`eriic-builds/headcount-lam` first. Its marketplace namespace remains `headcount`,
+so the department commands below are unchanged.
 
 ```
 /plugin install it-operations@headcount
@@ -131,9 +135,13 @@ tell you what to ask — they are not a substitute for qualified counsel, and th
 
 ## Seeing what is in it
 
-The [live org chart](https://cbrock84.github.io/headcount/org-chart.html) is searchable across every
+The [interactive org chart](org-chart.html) is searchable across every
 skill in every department, generated from the repository so it cannot drift from what actually
 ships.
+
+Open `docs/org-chart.html` from your local clone in a browser. GitHub shows the HTML source
+rather than running it. The chart works offline, including its skill and reference reader;
+only the optional GitHub links require an authenticated connection. There is no public Pages site.
 
 [The source catalog](SOURCES.md) lists every outside authority the skills check against, which
 skills use each, and what you may do with it.
@@ -144,6 +152,6 @@ engages, in what order, what comes back, and where the library has nothing usefu
 ## Getting help
 
 Questions, gaps and disagreements belong in
-[Discussions](https://github.com/cbrock84/headcount/discussions). A situation the catalog handles
+[Issues](https://github.com/eriic-builds/headcount-lam/issues). A situation the catalog handles
 badly is the most useful thing you can report, more than a missing skill — the gap is usually that
 a skill exists and fails to trigger, or triggers and answers the wrong question.

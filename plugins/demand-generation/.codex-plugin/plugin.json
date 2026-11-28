@@ -3,9 +3,9 @@
   "version": "1.0.0",
   "description": "Organic and paid acquisition, conversion, measurement, experimentation, lifecycle messaging, and distribution.",
   "author": {
-    "name": "Chris Brock"
+    "name": "Headcount contributors"
   },
-  "repository": "https://github.com/cbrock84/headcount",
+  "repository": "https://github.com/eriic-builds/headcount-lam",
   "license": "MIT",
   "keywords": [
     "seo",
@@ -21,6 +21,6 @@
     "category": "Productivity",
     "shortDescription": "Demand Generation, as an installable department",
     "longDescription": "Organic and paid acquisition, conversion, measurement, experimentation, lifecycle messaging, and distribution.",
-    "developerName": "Chris Brock"
+    "developerName": "Headcount contributors"
   }
 }

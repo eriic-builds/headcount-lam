@@ -3,9 +3,9 @@
   "version": "1.0.0",
   "description": "Product strategy, UX and usability audit, design systems, interface craft, brand expression, and visual direction.",
   "author": {
-    "name": "Chris Brock"
+    "name": "Headcount contributors"
   },
-  "repository": "https://github.com/cbrock84/headcount",
+  "repository": "https://github.com/eriic-builds/headcount-lam",
   "license": "MIT",
   "keywords": [
     "product",
@@ -20,6 +20,6 @@
     "category": "Productivity",
     "shortDescription": "Product, as an installable department",
     "longDescription": "Product strategy, UX and usability audit, design systems, interface craft, brand expression, and visual direction.",
-    "developerName": "Chris Brock"
+    "developerName": "Headcount contributors"
   }
 }

@@ -379,8 +379,8 @@ files already in this PR's scope.
 
 ## D16. Repo visibility versus marketplace distribution — ✅ Resolved
 
-`cbrock84/headcount` is **private**, but the README instructs `/plugin marketplace add
-cbrock84/headcount`. A private marketplace requires each installing machine to be authenticated to
+The original repository is **private**, but the README instructs installing its marketplace.
+A private marketplace requires each installing machine to be authenticated to
 this repository, which the instructions do not mention.
 
 - (a) Keep private, and document the authentication requirement in the README.
@@ -461,7 +461,7 @@ third-party obligation, and `scripts/check-provenance.py` fails the build if tha
 **Recommendation: (a).** The blocker was provenance and it is resolved. Publishing does not commit
 you on D8 — a generator can emit per-vertical repos later regardless of whether this one is public.
 
-**Resolution: (a).** `cbrock84/headcount` is public under MIT as of 29 August 2026, confirmed via the
+**Resolution: (a).** The original repository was public under MIT as of 29 August 2026, confirmed via the
 API (`visibility: public`). This also closes work-queue item 11, which existed only to revisit this.
 
 **What publishing actually changed.** The install path in the README now resolves for anyone — under
@@ -518,7 +518,7 @@ The list, in order of value:
    manual deletion so far.
 4. **Default merge to squash**, if you want one commit per change on `main`. #3 came in as a merge
    commit.
-5. *Optional:* pin the repo on your profile, and a `cbrock84/cbrock84` profile README featuring it.
+5. *Optional:* pin the repo on your profile, and a profile README featuring it.
 
 **Recommendation: (b).** 1–3 matter; 4 is preference; 5 is worth doing only if you want the profile
 to lead with this.
@@ -592,7 +592,7 @@ The binding constraint is not aesthetics. It is that the brand appears **after a
 install command**:
 
 ```
-/plugin marketplace add cbrock84/NAME
+/plugin marketplace add OWNER/NAME
 /plugin install security@NAME
 ```
 
@@ -717,7 +717,7 @@ not zero.
   question to raise while the provenance story — 101 skills written from scratch after removing
   every vendored collection — is the thing worth the reader's attention.
 - **It is thirty seconds whenever you want it.** Enrol at `github.com/sponsors`, then a two-line
-  `.github/FUNDING.yml` with `github: [cbrock84]`. Nothing about deferring makes it harder later.
+  `.github/FUNDING.yml` with the sponsor account. Nothing about deferring makes it harder later.
 
 **The signal to revisit:** external installs, inbound issues from people who are not you, or a fork
 that gets used. Any one of those makes the ask legible. **Revisit sooner** if the D7/D8 vertical
@@ -743,8 +743,8 @@ GitHub's About panel has a Website field. The available domains were `headcount.
   pages and expired-domain farms. Someone deciding whether to install 101 skills into their
   agent is making a trust judgment, and that domain in the About field reads worse than a blank
   field. A rare case where the cheap option is worse than nothing rather than merely weaker.
-- **A domain does not serve this product yet.** Installation is `/plugin marketplace add
-  cbrock84/headcount`, typed inside Claude Code. Discovery runs through repository topics, the
+- **A domain does not serve this product yet.** Installation is the marketplace-add command,
+  typed inside Claude Code. Discovery runs through repository topics, the
   plugin ecosystem, and word of mouth — none of which route through a domain. Nobody searches
   the web for "headcount" and finds an agent marketplace; they find HR software.
 - **A link has to point at something.** A redirect to the repository adds a hop for no gain, and
@@ -754,7 +754,7 @@ GitHub's About panel has a Website field. The available domains were `headcount.
 **The part worth keeping.** That the short TLDs are gone is *evidence for the collision caveat
 already recorded in D22*, discovered by accident. `headcount` is a common noun in HR software,
 and the domain market is confirming how crowded that space is. The name remains right for a
-repository, where the namespace is `cbrock84/headcount` and collision costs nothing — but **do
+repository, where the namespace includes the owner's account and collision costs nothing — but **do
 not build an identity that depends on owning the word.** Accepting a degraded TLD would be
 exactly that mistake in miniature.
 
@@ -901,7 +901,7 @@ value is in the live page, and **GitHub does not render HTML from a repository**
 
 **Recommendation: (a).** Free on public repositories, one setting, and it republishes on every push
 — so the live chart tracks the generator with no extra step. The URL becomes
-`https://cbrock84.github.io/headcount/org-chart.html`, which is what the README already points at.
+the original owner's GitHub Pages org-chart URL, which the original README pointed at.
 
 - **(b) rejected.** Depends on someone else's service staying up, and the URL is unpresentable.
 - **(c) rejected** as the default, though it is what you get until (a) is enabled: the screenshot is
@@ -913,7 +913,7 @@ value is in the live page, and **GitHub does not render HTML from a repository**
 1. Pages serves everything in `/docs`, so the decision log and use cases become browsable as raw
    files. The repository is already public, so nothing is newly exposed; it is only more visible.
 2. `docs/index.html` redirects the site root to the chart, so
-   `https://cbrock84.github.io/headcount` works rather than presenting a directory listing.
+   the original site root works rather than presenting a directory listing.
 
 **This also reopens the Website field from D25**, which was left empty for want of anything worth
 pointing at. A live, self-updating org chart is exactly that, at no cost and with none of the

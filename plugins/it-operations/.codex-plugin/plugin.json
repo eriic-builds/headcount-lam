@@ -3,9 +3,9 @@
   "version": "1.0.0",
   "description": "Corporate IT: service desk, systems and network administration, virtualization and cloud, telephony and conferencing, endpoints, assets, identity lifecycle, and backup and recovery.",
   "author": {
-    "name": "Chris Brock"
+    "name": "Headcount contributors"
   },
-  "repository": "https://github.com/cbrock84/headcount",
+  "repository": "https://github.com/eriic-builds/headcount-lam",
   "license": "MIT",
   "keywords": [
     "it-operations",
@@ -23,6 +23,6 @@
     "category": "Productivity",
     "shortDescription": "IT Operations, as an installable department",
     "longDescription": "Corporate IT: service desk, systems and network administration, virtualization and cloud, telephony and conferencing, endpoints, assets, identity lifecycle, and backup and recovery.",
-    "developerName": "Chris Brock"
+    "developerName": "Headcount contributors"
   }
 }

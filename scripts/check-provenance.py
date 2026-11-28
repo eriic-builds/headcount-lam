@@ -57,6 +57,7 @@ LICENSE_FAMILY_MENTION_GLOBS = (
     "sources/README.md",
     ".claude/agents/sources.md",
     "docs/SOURCES.md",
+    "docs/org-chart.html",
     "plugins/*/skills/*/references/sources.md",
 )
 LICENSE_FAMILY_PATTERNS = {r"\bCreative Commons Attribution\b", r"\bMIT License\b",
@@ -85,6 +86,7 @@ def is_probably_text(path, sniff=4096):
 
 problems = []
 for path in glob.glob("**/*", recursive=True):
+    path = path.replace(os.sep, "/")
     if not os.path.isfile(path) or path.startswith(SKIP_DIRS):
         continue
     if os.path.abspath(path) == os.path.abspath(__file__):
