@@ -135,6 +135,13 @@ tell you what to ask — they are not a substitute for qualified counsel, and th
 
 ## Seeing what is in it
 
+The [workflow studio](capability-atlas.html) shows a worked B2B product launch, from discovery to
+pilot evidence. Each phase names the skills to engage, the order and safe parallel groups, what
+artifacts to bring and hand forward, and the human decision gate. Edit the example brief, install
+the current phase's departments, and copy a specialist's starter prompt into your assistant.
+The browser does not execute skills or approve gates. The Capability atlas switch preserves the
+organization view; `capability-atlas.html?view=atlas` opens that view directly.
+
 The [interactive org chart](org-chart.html) is searchable across every
 skill in every department, generated from the repository so it cannot drift from what actually
 ships.

@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
-"""Generate the offline capability constellation from the shared skill catalog."""
+"""Generate an offline workflow studio and constellation from the shared skill catalog."""
 import importlib.util
 import json
 from pathlib import Path
 import sys
 
 from site_config import NAME, REPO_URL, THEME_CSS, THEME_SCRIPT, find_chromium, screenshot
+from workflow_catalog import WORKFLOW, validate_workflow
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "docs" / "capability-atlas.html"
@@ -14,11 +15,12 @@ PREVIEW = ROOT / "docs" / "assets" / "capability-atlas.png"
 TEMPLATE = r"""<!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>__NAME__ | Capability atlas</title>
+<title>__NAME__ | Workflow studio and capability atlas</title>
 __THEME_SCRIPT__
 <style>
 __THEME_CSS__
 *{box-sizing:border-box}
+[hidden]{display:none!important}
 body{margin:0;background:var(--cp-bg);color:var(--cp-text);font:14px/1.5 "Segoe UI",Aptos,Calibri,-apple-system,BlinkMacSystemFont,sans-serif}
 button,input{font:inherit}button{cursor:pointer}a{color:var(--cp-link)}
 button:focus-visible,a:focus-visible,input:focus-visible,[role=button]:focus-visible{outline:3px solid var(--cp-accent);outline-offset:4px}
@@ -97,8 +99,8 @@ input::placeholder{color:var(--cp-text-muted)}
 .empty{fill:var(--cp-text-muted);font-size:20px;text-anchor:middle}
 dialog{width:min(880px,calc(100% - 32px));max-height:90vh;padding:0;background:var(--cp-surface);color:var(--cp-text);border:1px solid var(--cp-border);border-radius:16px}
 dialog::backdrop{background:var(--cp-overlay)}
-.reader-top{display:flex;align-items:center;gap:16px;position:sticky;top:0;padding:16px 24px;background:var(--cp-surface);border-bottom:1px solid var(--cp-border)}
-.reader-top h2{font-size:18px;flex:1;margin:0}.reader-top a{font-size:12px}
+.reader-top{display:flex;align-items:center;gap:16px;flex-wrap:wrap;position:sticky;top:0;padding:16px 24px;background:var(--cp-surface);border-bottom:1px solid var(--cp-border)}
+.reader-top h2{font-size:18px;flex:1;min-width:0;overflow-wrap:anywhere;margin:0}.reader-top a{font-size:12px}
 #reader-content{padding:24px}
 #reader-content pre{white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.7 Consolas,"Courier New",Courier,monospace}
 #reader-content h3{border-top:1px solid var(--cp-border);padding-top:20px}
@@ -107,6 +109,57 @@ dialog::backdrop{background:var(--cp-overlay)}
 .immersive .workspace{border-top:0}
 .immersive #atlas{height:calc(100vh - 184px)}
 .immersive #directory{max-height:calc(100vh - 480px)}
+.viewbar{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:20px;flex-wrap:wrap}
+.view-switch{display:flex;gap:4px;padding:4px;background:var(--cp-bg-elevated);border:1px solid var(--cp-border);border-radius:.625rem}
+.view-switch button{border:0;border-radius:6px;background:none;color:var(--cp-text-muted);padding:10px 16px;font-size:12px}
+.view-switch button[aria-pressed=true]{background:var(--cp-surface);color:var(--cp-accent)}
+.view-note{color:var(--cp-text-muted);font-size:11px}
+.workflow-mode #motion{display:none}
+.workflow-mode .intro{padding-top:24px}
+.workflow-mode h1{font-size:clamp(40px,4vw,60px)}
+#workflow-view{padding:20px 20px 24px 0}
+.case-heading{display:flex;align-items:start;gap:20px;justify-content:space-between;margin-bottom:20px}
+.case-heading h2{font-size:28px;font-weight:500;letter-spacing:-.04em;margin:4px 0 8px}
+.case-heading p{font-size:13px;color:var(--cp-text-muted);max-width:65ch;margin:0}
+.phase-rail{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:24px 0}
+.phase-stop{position:relative;min-width:0;text-align:left;border:1px solid var(--cp-border);border-radius:.625rem;background:var(--cp-bg-elevated);color:var(--cp-text);padding:14px 12px;min-height:104px}
+.phase-stop:after{content:"";position:absolute;height:1px;width:9px;right:-9px;top:50%;background:var(--cp-border-strong)}
+.phase-stop:last-child:after{display:none}
+.phase-stop .number{color:var(--cp-text-muted);display:block;margin-bottom:8px}
+.phase-stop strong{display:block;font-size:14px;font-weight:600}.phase-stop small{font-size:10px;color:var(--cp-text-muted)}
+.phase-stop[aria-pressed=true]{border-color:var(--cp-accent);background:var(--cp-accent-soft)}
+.phase-stop[aria-pressed=true] .number{color:var(--cp-accent)}
+.phase-stop:disabled{opacity:.4;cursor:default}
+.phase-heading h3{font-size:24px;line-height:1.2;letter-spacing:-.03em;font-weight:500;margin:4px 0 16px}
+.handoff-strip{display:grid;grid-template-columns:1fr 1fr;gap:24px;padding:16px 20px;border-left:2px solid var(--cp-accent);background:var(--cp-bg-elevated);border-radius:0 .625rem .625rem 0}
+.handoff-strip p{font-size:12px;margin:6px 0 0;color:var(--cp-text-muted)}.handoff-strip .mono{color:var(--cp-accent)}
+.work-group{position:relative;margin:24px 0 0;padding-left:24px;border-left:1px solid var(--cp-border)}
+.work-group:before{content:"";position:absolute;left:-4px;top:8px;width:7px;height:7px;border:1px solid var(--cp-accent);background:var(--cp-bg);border-radius:50%}
+.group-heading{display:flex;align-items:center;gap:12px;justify-content:space-between;margin-bottom:12px}
+.group-heading h4{font-size:13px;font-weight:600;margin:0}.group-heading .mono{font-size:9px;color:var(--cp-text-muted)}
+.task-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:12px}
+.workflow-task{background:var(--cp-surface);border:1px solid var(--cp-border);border-radius:16px;padding:20px;display:flex;flex-direction:column;min-width:0}
+.workflow-task.review-task{border-top:2px solid var(--cp-accent)}
+.workflow-task .tag{color:var(--cp-accent);font-size:9px;letter-spacing:.04em}
+.workflow-task h5{font-size:18px;line-height:1.2;letter-spacing:-.02em;font-weight:500;margin:10px 0}
+.task-mission{font-size:12px;color:var(--cp-text-muted);margin:0 0 16px}
+.deliverable{font-size:12px;padding:12px 0;border-top:1px solid var(--cp-border);margin:auto 0 12px}
+.deliverable b{display:block;font-size:10px;color:var(--cp-text-muted);margin-bottom:4px;font-weight:500;text-transform:uppercase;letter-spacing:.06em}
+.task-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.task-actions .pill{font-size:11px;padding:8px 10px}
+.gate{margin-top:24px;border:1px solid var(--cp-accent);background:var(--cp-accent-soft);border-radius:16px;padding:20px}
+.gate h4{margin:6px 0 8px;font-size:17px;font-weight:500}.gate p{font-size:12px;margin:0}
+.practice{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:20px;font-size:12px;color:var(--cp-text-muted)}
+.practice strong{display:block;color:var(--cp-text);font-weight:500;margin-bottom:6px}
+.phase-bottom{display:flex;justify-content:space-between;align-items:center;gap:16px;border-top:1px solid var(--cp-border);margin-top:24px;padding-top:16px;font-size:11px;color:var(--cp-text-muted)}
+.workflow-empty{padding:40px 20px;background:var(--cp-bg-elevated);border-radius:16px;color:var(--cp-text-muted)}
+.workflow-help{margin-bottom:20px;font-size:12px}.workflow-help p{color:var(--cp-text-muted)}
+.workflow-help textarea,.prompt-field{display:block;width:100%;min-height:160px;padding:12px;background:var(--cp-bg-elevated);color:var(--cp-text);border:1px solid var(--cp-border);border-radius:.625rem;resize:vertical;font:12px/1.6 Consolas,"Courier New",Courier,monospace}
+.prompt-field{min-height:300px}
+.install-block{margin:16px 0}.install-block summary{cursor:pointer;color:var(--cp-accent);padding:8px 0}
+.install-block pre{white-space:pre-wrap;overflow-wrap:anywhere;font:11px/1.7 Consolas,"Courier New",Courier,monospace;background:var(--cp-bg-elevated);padding:12px;border-radius:.625rem}
+.guide-section{margin-bottom:24px}.guide-section h3{font-size:16px}.guide-section p{font-size:13px;color:var(--cp-text-muted)}
+.filter-note{font-size:11px;color:var(--cp-accent);margin:12px 0}
+.immersive .viewbar{margin-top:0}
 @keyframes flow{to{stroke-dashoffset:-372}}
 @keyframes reveal{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
 @media(prefers-reduced-motion:reduce){.pulse,.cluster,.skill-node{animation:none!important}}
@@ -116,6 +169,10 @@ dialog::backdrop{background:var(--cp-overlay)}
  .workspace{grid-template-columns:1fr}.inspector{border-left:0;border-top:1px solid var(--cp-border);padding:24px 0}.controls{padding-right:0;gap:8px}
  .canvas{overflow:auto}#atlas{width:760px;height:549px}.stage-note{font-size:9px}.stage-footer{padding-right:0}
  .bottom{flex-wrap:wrap}#directory{max-height:360px}.scene-top{padding-right:0}
+ #workflow-view{padding-right:0}.phase-rail{overflow:auto;grid-template-columns:repeat(5,140px);padding:4px;max-width:100%}
+ .handoff-strip,.practice{grid-template-columns:1fr;gap:16px}.case-heading{display:block}.case-heading .pill{margin-top:16px}
+ .group-heading{align-items:start}.work-group{padding-left:16px}.phase-bottom{flex-wrap:wrap}
+ .workflow-mode .stage-note{font-size:9px}.workflow-mode .scene-top{flex-wrap:wrap}
 }
 </style></head>
 <body><main class="shell">
@@ -123,20 +180,26 @@ dialog::backdrop{background:var(--cp-overlay)}
  <div class="wordmark"><svg class="brand" viewBox="0 0 32 32" fill="none" stroke="currentColor" aria-hidden="true"><circle cx="16" cy="16" r="4"/><circle cx="16" cy="16" r="12"/><path d="M16 0v8m0 16v8M0 16h8m16 0h8"/></svg>headcount<span class="mono">/ LAM</span></div>
  <nav class="toplinks" aria-label="Other views"><a href="./org-chart.html">Orbit</a><a href="./department-map.html">Treemap</a><button class="text-button" id="theme">Light / dark</button></nav>
 </div>
-<header class="intro"><div><div class="kicker">Capability atlas / 01</div><h1>Many minds.<br><em>One organization.</em></h1></div>
- <p class="intro-copy">A living map of specialist intelligence.<br>Trace the lines from leadership to departments to the skills that make things happen.</p></header>
+<header class="intro"><div><div class="kicker" id="view-kicker">Workflow studio / 01</div><h1 id="view-title">From intent.<br><em>To execution.</em></h1></div>
+ <p class="intro-copy" id="view-copy">Start with a real use case. See which specialists to engage, in what order, what they hand off, and where a human must decide.</p></header>
+<div class="viewbar"><div class="view-switch" role="group" aria-label="Choose exploration view"><button id="workflow-mode" aria-pressed="true">Use-case workflow</button><button id="atlas-mode" aria-pressed="false">Capability atlas</button></div><span class="view-note" id="view-note">Worked example / planning guide, not an execution engine</span></div>
 <section class="workspace" aria-label="Interactive organization">
  <div class="scene">
   <div class="controls"><label class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><circle cx="10" cy="10" r="6"/><path d="m15 15 6 6"/></svg><input id="search" type="search" placeholder="Find a skill, team, or problem" aria-label="Search skills and departments"></label>
    <button class="pill" id="reviewers" aria-pressed="false">Reviewers</button><button class="pill" id="motion" aria-pressed="false">Pause flow</button><button class="pill" id="expand" aria-pressed="false">Expand</button><button class="pill" id="reset">Reset</button></div>
   <div class="scene-top"><button id="ancestry" aria-label="Return to CEO overview">CEO <span>/ Organization</span></button><span class="stage-note" id="status" role="status" aria-live="polite"></span></div>
-  <div class="canvas"><svg id="atlas" viewBox="0 0 1440 1040" role="group" aria-label="CEO, department clusters and their skills"></svg></div>
+  <section id="workflow-view" aria-label="Product launch workflow" hidden></section>
+  <div id="atlas-view"><div class="canvas"><svg id="atlas" viewBox="0 0 1440 1040" role="group" aria-label="CEO, department clusters and their skills"></svg></div>
   <div class="stage-footer"><div class="key"><span><i></i>Specialist</span><span><i class="review"></i>Independent reviewer</span></div><span class="stage-note" id="hint">Select a cluster to unfold its skills</span></div>
+  </div>
  </div>
  <aside class="inspector" aria-label="Department and skill directory">
   <div class="kicker" id="panel-kicker">Organization index</div><h2 id="panel-title">Intelligence,<br>connected.</h2>
   <p id="panel-copy">Sixteen departments. One shared purpose. Follow a connection to discover the specialists behind each team.</p>
   <div class="statistics"><div><strong id="stat-skills"></strong><span>SKILLS IN VIEW</span></div><div><strong id="stat-depts"></strong><span>DEPARTMENTS</span></div></div>
+  <div id="workflow-help" class="workflow-help" hidden><label for="project-brief" class="mono">Your project brief</label><p>Edit the example; prompts use this context. Nothing is saved or sent by this page.</p><textarea id="project-brief"></textarea>
+   <details class="install-block"><summary>Install departments for this phase</summary><pre id="install-commands"></pre><button class="pill" id="copy-install">Copy commands</button></details>
+   <button class="pill" id="copy-phase">Copy phase brief</button></div>
   <div class="list-heading"><span class="mono" id="directory-heading">Explore departments</span><span class="mono">↗</span></div>
   <div id="directory"></div><p class="inspector-note">From the big picture to the working details.<br>Open a specialist for its instructions and cited references. Everything runs offline.</p>
  </aside>
@@ -147,8 +210,12 @@ dialog::backdrop{background:var(--cp-overlay)}
 <noscript>Enable JavaScript to explore. Instructions are also available in the plugins directory.</noscript>
 <script>
 const DEPARTMENTS=__DATA__;
+const WORKFLOW=__WORKFLOW__;
 const svg=document.getElementById('atlas'), search=document.getElementById('search'), reviewers=document.getElementById('reviewers'), reader=document.getElementById('reader');
 let selected='', paused=false;
+let mode=new URLSearchParams(location.search).get('view')==='atlas'?'atlas':'workflow',phaseIndex=0;
+document.getElementById('project-brief').value=WORKFLOW.brief;
+const skillIndex=new Map(DEPARTMENTS.flatMap(d=>d.skills.map(s=>[`${d.slug}:${s.name}`,{d,s}])));
 const readable=name=>name.split('-').map(w=>w[0].toUpperCase()+w.slice(1)).join(' ');
 function node(tag,attrs={},text){
  const el=document.createElementNS('http://www.w3.org/2000/svg',tag);
@@ -231,6 +298,7 @@ function choose(slug){selected=slug;render();document.getElementById('ancestry')
 function openSkill(d,s){
  document.getElementById('reader-title').textContent=`${d.title} / ${readable(s.name)}`;
  document.getElementById('reader-source').href=s.url;
+ document.getElementById('reader-source').hidden=false;
  const content=document.getElementById('reader-content');content.replaceChildren();
  const pre=document.createElement('pre');pre.textContent=s.content;content.append(pre);
  for(const ref of s.references){const h=document.createElement('h3'),p=document.createElement('pre');h.textContent=ref.title;p.textContent=ref.content;content.append(h,p);}
@@ -243,7 +311,7 @@ function directoryButton(title,count,index,callback,attr,value){
  }
  button.addEventListener('click',callback);return button;
 }
-function render(){
+function renderAtlas(){
  const items=DEPARTMENTS.filter(d=>(!selected||selected===d.slug)&&(reviewers.getAttribute('aria-pressed')!=='true'||d.reviewer))
   .map(d=>({d,skills:matching(d)})).filter(item=>item.skills.length);
  const d=DEPARTMENTS.find(d=>d.slug===selected),total=items.reduce((n,item)=>n+item.skills.length,0);
@@ -265,18 +333,182 @@ function render(){
  if(!items.length){const p=document.createElement('p');p.textContent='No matching skills. Reset to explore all departments.';directory.append(p);}
  updateMotion();
 }
+function htmlNode(tag,cls,text){
+ const el=document.createElement(tag);if(cls)el.className=cls;if(text!==undefined)el.textContent=text;return el;
+}
+function workflowMatches(task){
+ const {d,s}=skillIndex.get(task.skill),term=search.value.trim().toLowerCase();
+ return (reviewers.getAttribute('aria-pressed')!=='true'||d.reviewer)&&
+  (matching(d).includes(s)||`${task.mission} ${task.deliverable}`.toLowerCase().includes(term));
+}
+function phaseTasks(phase){return phase.groups.flatMap(g=>g.tasks);}
+function installCommands(phase){
+ const departments=[...new Set(phaseTasks(phase).map(task=>task.skill.split(':')[0]))];
+ return '/plugin marketplace add eriic-builds/headcount-lam\n'+departments.map(d=>`/plugin install ${d}@headcount`).join('\n');
+}
+function taskPrompt(phase,groupIndex,task){
+ const {d}=skillIndex.get(task.skill);
+ const inputs=[phase.input,...phase.groups.slice(0,groupIndex).flatMap(g=>g.tasks.map(t=>t.deliverable))];
+ return [
+  `Use the ${task.skill} skill for this B2B product-launch task.`,
+  `Project context:\n${document.getElementById('project-brief').value.trim()||'Project context not supplied. Ask for the missing constraints.'}`,
+  `Approved input artifacts to supply:\n${inputs.map(x=>'- '+x).join('\n')}`,
+  `Task: ${task.mission}`,`Return: ${task.deliverable}`,
+  d.reviewer?'Review independently and read-only. Return findings; do not change builder-owned artifacts or approve your own fixes.':'Use only the approved task scope. If delegated, establish an exclusive write surface before making changes.',
+  'Read the skill instructions and relevant references. Separate evidence from assumptions, ask for missing inputs, and never invent interviews, measurements, approvals, or successful test output.',
+  `Stop at this human decision gate:\n${phase.gate}`,
+  'Do not contact customers, publish announcements, deploy, or expose the product without explicit approval.',
+ ].join('\n\n');
+}
+function phasePrompt(phase){
+ return [
+  `Use the Headcount skills to work through "${phase.title}" for: ${WORKFLOW.title}`,
+  `Project context:\n${document.getElementById('project-brief').value.trim()||'Project context not supplied.'}`,
+  `Required inputs: ${phase.input}`,
+  'Run groups in order. Within a parallel group, use the same approved input snapshot and independent outputs. Assign exclusive write surfaces; do not parallelize overlapping changes. Security and legal-risk reviews are read-only.',
+  ...phase.groups.map((g,i)=>`Group ${i+1}: ${g.title}\n${g.tasks.map(t=>`${t.skill}: ${t.mission}\nReturn: ${t.deliverable}`).join('\n\n')}`),
+  `Handoff: ${phase.output}`,`Human gate: ${phase.gate}`,
+  'Stop if a required input or approval is missing. Do not invent evidence or claim checks passed without output. Do not deploy, contact customers, or announce without explicit approval.',
+ ].join('\n\n');
+}
+function promptDialog(title,text,url){
+ document.getElementById('reader-title').textContent=title;
+ const source=document.getElementById('reader-source');source.hidden=!url;if(url)source.href=url;
+ const content=document.getElementById('reader-content');content.replaceChildren();
+ const help=htmlNode('p','', 'Paste this into your assistant with the named skill installed and the approved input artifacts attached. This page does not run the work.');
+ const field=htmlNode('textarea','prompt-field');field.id='starter-prompt';field.value=text;field.readOnly=true;field.setAttribute('aria-label',title);
+ const button=htmlNode('button','pill','Copy prompt');button.id='copy-prompt';button.addEventListener('click',()=>copyText(field.value,button));
+ content.append(help,field,button);if(!reader.open)reader.showModal();reader.scrollTop=0;updateMotion();return field;
+}
+async function copyText(text,button){
+ try{await navigator.clipboard.writeText(text);button.textContent='Copied';}
+ catch{
+  const field=promptDialog('Copy manually',text);
+  field.focus();field.select();
+  button.textContent='Select and copy';
+ }
+}
+function showGuide(){
+ document.getElementById('reader-title').textContent='How to use the workflow';
+ const source=document.getElementById('reader-source');source.hidden=false;source.href='__REPO_URL__/blob/main/docs/GETTING-STARTED.md';
+ const content=document.getElementById('reader-content');content.replaceChildren();
+ const instructions=[
+  ['1 / Define the real brief','Replace the fictional project brief with your segment, problem, baseline, success target, budget, constraints, and owners. Unknown inputs are questions to answer, not facts to invent.'],
+  ['2 / Install only what this phase needs','Authenticate Git for the private repository. In Claude Code, add the marketplace once, then install the departments listed for this phase. In Codex or ChatGPT, use the corresponding plugin setup; the slash install commands here are Claude Code commands.'],
+  ['3 / Start with one specialist','Open Instructions to understand the skill. Starter prompt creates a task prompt using your brief and the required input artifacts. Paste it into your assistant. Claude Code also accepts /department:skill; elsewhere name the skill in the sentence.'],
+  ['4 / Hand off artifacts, not chat history','Run groups in order. Supply the previous group outputs to the next group. Parallel work is appropriate only when inputs are stable, outputs are independent, and delegated write surfaces do not overlap.'],
+  ['5 / Keep review and approval separate','Run security and legal-risk reviews read-only, separately from builders. Resolve blockers and obtain the named human decision before advancing real work. Exploring another phase on this page is navigation, not approval or completion.'],
+  ['6 / Measure the intended outcome','Use actual pilot evidence and the baseline set before building. Adoption and time to value matter here; announcement reach does not establish customer value. Feed changes back into discovery.'],
+  ['Best fit',WORKFLOW.fit],['Use less process when',WORKFLOW.avoid],
+ ];
+ for(const [title,text] of instructions){const section=htmlNode('section','guide-section');section.append(htmlNode('h3','',title),htmlNode('p','',text));content.append(section);}
+ reader.showModal();reader.scrollTop=0;updateMotion();
+}
+function workflowCard(phase,groupIndex,task){
+ const {d,s}=skillIndex.get(task.skill),card=htmlNode('article','workflow-task'+(d.reviewer?' review-task':''));
+ card.dataset.skill=task.skill;
+ card.append(htmlNode('div','tag',`${d.title}${d.reviewer?' / Independent read-only review':''}`),
+  htmlNode('h5','',readable(s.name)),htmlNode('p','task-mission',task.mission));
+ const output=htmlNode('div','deliverable');output.append(htmlNode('b','','Handoff artifact'),document.createTextNode(task.deliverable));card.append(output);
+ const actions=htmlNode('div','task-actions'),instructions=htmlNode('button','pill','Instructions'),prompt=htmlNode('button','pill','Starter prompt');
+ instructions.dataset.action='instructions';prompt.dataset.action='prompt';
+ instructions.addEventListener('click',()=>openSkill(d,s));
+ prompt.addEventListener('click',()=>promptDialog(`${task.skill} / Starter prompt`,taskPrompt(phase,groupIndex,task),s.url));
+ actions.append(instructions,prompt);card.append(actions);return card;
+}
+function setPhase(index){
+ phaseIndex=index;render();
+ document.querySelector(`.phase-stop[data-phase="${WORKFLOW.phases[index].id}"]`)?.focus({preventScroll:true});
+}
+function renderWorkflow(){
+ const phase=WORKFLOW.phases[phaseIndex],tasks=phaseTasks(phase).filter(workflowMatches);
+ const teams=new Set(tasks.map(t=>t.skill.split(':')[0])),view=document.getElementById('workflow-view');view.replaceChildren();
+ const heading=htmlNode('div','case-heading'),story=htmlNode('div');
+ story.append(htmlNode('div','kicker','Worked use case / Private beta'),htmlNode('h2','',WORKFLOW.title),htmlNode('p','',WORKFLOW.scenario));
+ const how=htmlNode('button','pill','How to use this');how.id='how-to-use';how.addEventListener('click',showGuide);heading.append(story,how);view.append(heading);
+ const rail=htmlNode('nav','phase-rail');rail.setAttribute('aria-label','Workflow phases');
+ WORKFLOW.phases.forEach((p,i)=>{
+  const count=phaseTasks(p).filter(workflowMatches).length,stop=htmlNode('button','phase-stop');stop.dataset.phase=p.id;
+  stop.setAttribute('aria-pressed',String(i===phaseIndex));stop.disabled=!count;
+  stop.append(htmlNode('span','number',String(i+1).padStart(2,'0')),htmlNode('strong','',p.title),htmlNode('small','',`${count} skill steps`));
+  stop.addEventListener('click',()=>setPhase(i));rail.append(stop);
+ });view.append(rail);
+ const filtered=!!search.value.trim()||reviewers.getAttribute('aria-pressed')==='true';
+ if(filtered)view.append(htmlNode('p','filter-note','Filtered exploration only. Copy phase brief still includes the full sequence and all decision gates.'));
+ const title=htmlNode('div','phase-heading');title.append(htmlNode('div','kicker',`Phase ${phaseIndex+1} / ${phase.title}`),htmlNode('h3','',phase.goal));view.append(title);
+ const handoff=htmlNode('div','handoff-strip');
+ for(const [label,text] of [['Input / bring this',phase.input],['Output / pass this forward',phase.output]]){
+  const block=htmlNode('div');block.append(htmlNode('span','mono',label),htmlNode('p','',text));handoff.append(block);
+ }view.append(handoff);
+ phase.groups.forEach((group,index)=>{
+  const visible=group.tasks.filter(workflowMatches);if(!visible.length)return;
+  const section=htmlNode('section','work-group'),heading=htmlNode('div','group-heading');
+  heading.append(htmlNode('h4','',`${String(index+1).padStart(2,'0')} / ${group.title}`),
+   htmlNode('span','mono',group.tasks.length>1?'Parallel / same approved inputs':'Sequential'));
+  const grid=htmlNode('div','task-grid');visible.forEach(task=>grid.append(workflowCard(phase,index,task)));section.append(heading,grid);view.append(section);
+ });
+ if(!tasks.length)view.append(htmlNode('p','workflow-empty','No workflow skills match. Clear the search or reset to explore this phase.'));
+ const gate=htmlNode('section','gate');gate.id='decision-gate';gate.append(htmlNode('div','kicker','Human decision gate'),htmlNode('h4','','Advance only with evidence and approval.'),htmlNode('p','',phase.gate));view.append(gate);
+ const practice=htmlNode('div','practice');
+ for(const [label,text] of [['What works',phase.works],['What breaks the workflow',phase.pitfall]]){
+  const p=htmlNode('div');p.append(htmlNode('strong','',label),document.createTextNode(text));practice.append(p);
+ }view.append(practice);
+ const bottom=htmlNode('div','phase-bottom'),next=htmlNode('button','pill',phaseIndex<WORKFLOW.phases.length-1?'Explore next phase →':'Back to discovery →');
+ next.id='next-phase';next.addEventListener('click',()=>{search.value='';reviewers.setAttribute('aria-pressed','false');setPhase((phaseIndex+1)%WORKFLOW.phases.length);});
+ bottom.append(htmlNode('span','','Navigation does not run skills, record completion, or approve a gate.'),next);view.append(bottom);
+ document.getElementById('status').textContent=`Phase ${phaseIndex+1} / ${tasks.length} of ${phaseTasks(phase).length} skill steps`;
+ document.getElementById('ancestry').textContent=`Use case / ${phase.title}`;
+ document.getElementById('ancestry').setAttribute('aria-label','Return to first workflow phase');
+ document.getElementById('panel-kicker').textContent='Runbook / Your context';
+ document.getElementById('panel-title').textContent='Make it your workflow.';
+ document.getElementById('panel-copy').textContent='Edit the brief, install this phase, then copy a starter prompt into your assistant with the input artifacts attached.';
+ document.getElementById('stat-skills').textContent=tasks.length;document.getElementById('stat-depts').textContent=teams.size;
+ document.getElementById('install-commands').textContent=installCommands(phase);
+ document.getElementById('copy-install').textContent='Copy commands';document.getElementById('copy-phase').textContent='Copy phase brief';
+ document.getElementById('directory-heading').textContent='Skills in this phase';
+ const directory=document.getElementById('directory');directory.replaceChildren();
+ tasks.forEach((task,i)=>{const {d,s}=skillIndex.get(task.skill);directory.append(directoryButton(readable(s.name),'↗',i,()=>openSkill(d,s),'skill',task.skill));});
+ updateMotion();
+}
+function render(){
+ const workflow=mode==='workflow';
+ document.body.classList.toggle('workflow-mode',workflow);
+ document.getElementById('workflow-view').hidden=!workflow;document.getElementById('atlas-view').hidden=workflow;document.getElementById('workflow-help').hidden=!workflow;
+ document.getElementById('workflow-mode').setAttribute('aria-pressed',String(workflow));document.getElementById('atlas-mode').setAttribute('aria-pressed',String(!workflow));
+ document.getElementById('view-kicker').textContent=workflow?'Workflow studio / 01':'Capability atlas / 02';
+ const title=document.getElementById('view-title');title.replaceChildren(document.createTextNode(workflow?'From intent.':'Many minds.'),document.createElement('br'),htmlNode('em','',workflow?'To execution.':'One organization.'));
+ document.getElementById('view-copy').textContent=workflow?'Start with a real use case. See which specialists to engage, in what order, what they hand off, and where a human must decide.':'A living map of specialist intelligence. Trace the lines from leadership to departments to the skills that make things happen.';
+ document.getElementById('view-note').textContent=workflow?'Worked example / planning guide, not an execution engine':'Organization / departments and their real skills';
+ search.placeholder=workflow?'Find a workflow skill or handoff':'Find a skill, team, or problem';
+ search.setAttribute('aria-label',workflow?'Search workflow skills and handoffs':'Search skills and departments');
+ if(workflow)renderWorkflow();else{document.getElementById('ancestry').setAttribute('aria-label','Return to CEO overview');renderAtlas();}
+}
+function setMode(next){
+ mode=next;search.value='';reviewers.setAttribute('aria-pressed','false');render();
+}
 function updateMotion(){
  document.querySelector('.scene').classList.toggle('paused',paused||reader.open||document.hidden);
  const motion=document.getElementById('motion');
  motion.textContent=paused?'Resume flow':'Pause flow';motion.setAttribute('aria-pressed',String(paused));
 }
-search.addEventListener('input',render);
+search.addEventListener('input',()=>{
+ if(mode==='workflow'&&!phaseTasks(WORKFLOW.phases[phaseIndex]).some(workflowMatches)){
+  const index=WORKFLOW.phases.findIndex(p=>phaseTasks(p).some(workflowMatches));if(index>=0)phaseIndex=index;
+ }render();
+});
 reviewers.addEventListener('click',()=>{
  const on=reviewers.getAttribute('aria-pressed')!=='true';reviewers.setAttribute('aria-pressed',String(on));
  if(on&&selected&&!DEPARTMENTS.find(d=>d.slug===selected).reviewer)selected='';render();
+ if(mode==='workflow'&&!phaseTasks(WORKFLOW.phases[phaseIndex]).some(workflowMatches)){
+  const index=WORKFLOW.phases.findIndex(p=>phaseTasks(p).some(workflowMatches));if(index>=0){phaseIndex=index;render();}
+ }
 });
-document.getElementById('ancestry').addEventListener('click',()=>choose(''));
-document.getElementById('reset').addEventListener('click',()=>{search.value='';reviewers.setAttribute('aria-pressed','false');choose('');});
+document.getElementById('ancestry').addEventListener('click',()=>{if(mode==='workflow'){search.value='';reviewers.setAttribute('aria-pressed','false');setPhase(0);}else choose('');});
+document.getElementById('reset').addEventListener('click',()=>{search.value='';reviewers.setAttribute('aria-pressed','false');phaseIndex=0;selected='';render();});
+document.getElementById('workflow-mode').addEventListener('click',()=>setMode('workflow'));
+document.getElementById('atlas-mode').addEventListener('click',()=>setMode('atlas'));
+document.getElementById('copy-install').addEventListener('click',e=>copyText(installCommands(WORKFLOW.phases[phaseIndex]),e.currentTarget));
+document.getElementById('copy-phase').addEventListener('click',e=>copyText(phasePrompt(WORKFLOW.phases[phaseIndex]),e.currentTarget));
 document.getElementById('motion').addEventListener('click',()=>{paused=!paused;updateMotion();});
 document.getElementById('expand').addEventListener('click',()=>{
  const on=document.body.classList.toggle('immersive');
@@ -295,11 +527,13 @@ def render():
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     departments, sources = module.collect()
+    validate_workflow(departments)
     html = TEMPLATE
     for key, value in {
         "__NAME__": NAME, "__REPO_URL__": REPO_URL,
         "__THEME_SCRIPT__": THEME_SCRIPT, "__THEME_CSS__": THEME_CSS,
         "__DATA__": json.dumps(departments, ensure_ascii=False).replace("<", "\\u003c"),
+        "__WORKFLOW__": json.dumps(WORKFLOW, ensure_ascii=False).replace("<", "\\u003c"),
         "__SOURCES__": str(sources),
     }.items():
         html = html.replace(key, value)
@@ -321,7 +555,7 @@ def main():
         if not browser:
             print("Set HEADCOUNT_BROWSER to render the capability atlas preview.")
             return 1
-        kb = screenshot(browser, OUT, PREVIEW, 1600, 1200, "dark")
+        kb = screenshot(browser, OUT, PREVIEW, 1600, 1800, "dark")
         print(f"capability-atlas.png: {kb} KB")
     return 0
 

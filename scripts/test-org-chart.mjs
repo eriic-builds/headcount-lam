@@ -231,7 +231,7 @@ try {
   assert.equal(await evaluate("document.querySelectorAll('.skill-tile').length"), 19);
   assert.ok(await evaluate("[...document.querySelectorAll('.skill-tile')].every(el => el.getBoundingClientRect().height >= 140)"), 'Mobile skill tiles are too cramped');
   await send('Emulation.setDeviceMetricsOverride', { width: 1600, height: 1200, deviceScaleFactor: 1, mobile: false });
-  await send('Page.navigate', { url: `${pathToFileURL(join(root, 'docs', 'capability-atlas.html')).href}?scoutTheme=dark` });
+  await send('Page.navigate', { url: `${pathToFileURL(join(root, 'docs', 'capability-atlas.html')).href}?scoutTheme=dark&view=atlas` });
   await waitFor("document.querySelectorAll('.cluster').length === 16");
   assert.equal(await evaluate("document.querySelectorAll('[data-skill].satellite').length"), 172);
   assert.deepEqual(await evaluate("DEPARTMENTS.flatMap(d => d.skills.map(s => ({slug:d.slug,name:s.name,content:s.content})))"),
@@ -297,10 +297,91 @@ try {
   await evaluate("document.querySelector('.directory-button[data-department=\"technology\"]').click(); document.querySelector('.directory-button[data-skill=\"api-design\"]').click()");
   assert.equal(await evaluate('reader.open'), true);
   await evaluate("document.getElementById('reader-close').click()");
+  await send('Emulation.setDeviceMetricsOverride', { width: 1600, height: 1800, deviceScaleFactor: 1, mobile: false });
+  await send('Page.navigate', { url: `${pathToFileURL(join(root, 'docs', 'capability-atlas.html')).href}?scoutTheme=dark` });
+  await waitFor("document.querySelectorAll('.workflow-task').length === 2");
+  assert.equal(await evaluate("document.getElementById('atlas-view').hidden"), true);
+  assert.ok(await evaluate("document.getElementById('view-note').textContent.includes('not an execution engine')"));
+  await captureAtlas('workflow-discover.png');
+  const workflow = await evaluate('WORKFLOW');
+  for (const phase of workflow.phases) {
+    await evaluate(`document.querySelector('.phase-stop[data-phase="${phase.id}"]').click()`);
+    assert.deepEqual(await evaluate("[...document.querySelectorAll('.workflow-task')].map(el=>el.dataset.skill)"),
+      phase.groups.flatMap(g=>g.tasks.map(t=>t.skill)), `Workflow omitted or reordered ${phase.id} tasks`);
+    assert.equal(await evaluate("document.querySelector('#decision-gate p').textContent"), phase.gate);
+    for (const task of phase.groups.flatMap(g=>g.tasks)) {
+      const [slug, name] = task.skill.split(':');
+      assert.ok(skills.some(s=>s.slug===slug && s.name===name), `Workflow references a nonexistent skill: ${task.skill}`);
+    }
+  }
+  await send('Page.bringToFront');
+  await evaluate("document.querySelector('.phase-stop[data-phase=\"design\"]').focus()");
+  assert.equal(await evaluate("document.activeElement.dataset.phase"), 'design', 'Phase button did not receive focus');
+  await send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13, text: '\r', unmodifiedText: '\r' });
+  await send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13 });
+  assert.equal(await evaluate("document.querySelector('.phase-stop[aria-pressed=\"true\"]').dataset.phase"), 'design', 'Enter did not activate the focused phase');
+  assert.equal(await evaluate("document.querySelectorAll('.workflow-task').length"), 6);
+  assert.equal(await evaluate("document.querySelectorAll('.review-task').length"), 2);
+  await captureAtlas('workflow-design.png');
+  await evaluate("document.getElementById('project-brief').value='Pilot for warehouse teams. <img src=x onerror=alert(1)> Budget not confirmed.'; document.querySelector('.workflow-task[data-skill=\"legal-risk:privacy-and-data-protection\"] [data-action=\"prompt\"]').click()");
+  assert.equal(await evaluate('reader.open'), true);
+  const prompt = await evaluate("document.getElementById('starter-prompt').value");
+  assert.ok(prompt.includes('Pilot for warehouse teams.'));
+  assert.ok(prompt.includes('Review independently and read-only.'));
+  assert.ok(prompt.includes('architecture decision record'));
+  assert.ok(prompt.includes('qualified counsel'));
+  assert.equal(await evaluate("document.querySelectorAll('#reader-content img').length"), 0, 'Project brief was interpreted as HTML');
+  await evaluate(`Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async text=>{window.workflowCopied=text;}}}); document.getElementById('copy-prompt').click()`);
+  await waitFor("document.getElementById('copy-prompt').textContent === 'Copied'");
+  assert.equal(await evaluate('window.workflowCopied'), prompt);
+  await evaluate("document.getElementById('reader-close').click(); document.querySelector('.workflow-task[data-skill=\"security:threat-modeling\"] [data-action=\"instructions\"]').click()");
+  assert.ok(await evaluate("document.getElementById('reader-content').textContent.includes('trust boundaries')"));
+  await evaluate("document.getElementById('reader-close').click(); document.getElementById('copy-install').click()");
+  await waitFor("window.workflowCopied.includes('/plugin install finance@headcount')");
+  assert.ok(await evaluate("window.workflowCopied.includes('/plugin marketplace add eriic-builds/headcount-lam')"));
+  assert.ok(await evaluate("!window.workflowCopied.includes('/plugin install marketing@headcount')"), 'Installation includes departments not needed by this phase');
+  await evaluate("search.value='privacy-and-data-protection'; search.dispatchEvent(new Event('input'))");
+  assert.equal(await evaluate("document.querySelectorAll('.workflow-task').length"), 1);
+  assert.ok(await evaluate("document.querySelector('.filter-note').textContent.includes('full sequence')"));
+  await evaluate("document.getElementById('copy-phase').click()");
+  await waitFor("window.workflowCopied.includes('finance:unit-economics')");
+  assert.ok(await evaluate("window.workflowCopied.includes('security:threat-modeling')"), 'Filtered exploration produced an incomplete execution brief');
+  await evaluate("document.getElementById('reset').click(); document.getElementById('reviewers').click()");
+  assert.equal(await evaluate("document.querySelectorAll('.workflow-task').length"), 2);
+  assert.ok(await evaluate("[...document.querySelectorAll('.workflow-task')].every(el=>el.classList.contains('review-task'))"));
+  await evaluate("search.value='no-such-workflow-987654'; search.dispatchEvent(new Event('input'))");
+  assert.equal(await evaluate("document.querySelectorAll('.workflow-task').length"), 0);
+  assert.ok(await evaluate("!!document.querySelector('.workflow-empty')"));
+  await evaluate("document.getElementById('reset').click(); document.getElementById('next-phase').click()");
+  assert.equal(await evaluate("document.querySelector('.phase-stop[aria-pressed=\"true\"]').dataset.phase"), 'design');
+  await evaluate("document.getElementById('how-to-use').click()");
+  assert.ok(await evaluate("document.getElementById('reader-content').textContent.includes('Hand off artifacts, not chat history')"));
+  assert.ok(await evaluate("document.getElementById('reader-content').textContent.includes('not approval or completion')"));
+  await evaluate("document.getElementById('reader-close').click(); navigator.clipboard.writeText=async()=>{throw new Error('Denied');}; document.getElementById('copy-phase').click()");
+  await waitFor('reader.open');
+  assert.ok(await evaluate("document.getElementById('starter-prompt').value.includes('Pilot for warehouse teams.')"));
+  assert.ok(await evaluate("getSelection().toString().includes('product:product-requirements')"), 'Clipboard denial did not offer selectable text');
+  await evaluate("document.getElementById('reader-close').click(); document.getElementById('atlas-mode').click()");
+  assert.equal(await evaluate("document.getElementById('workflow-view').hidden"), true);
+  assert.equal(await evaluate("document.querySelectorAll('.cluster').length"), 16);
+  await evaluate("document.getElementById('workflow-mode').click()");
+  assert.ok(await evaluate("document.getElementById('project-brief').value.includes('Pilot for warehouse teams.')"), 'Mode switching discarded the project brief');
+  await evaluate("document.getElementById('reset').click(); document.getElementById('theme').click()");
+  assert.equal(await evaluate('document.documentElement.dataset.theme'), 'light');
+  await captureAtlas('workflow-light.png');
+  await send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
+  assert.ok(await evaluate('document.documentElement.scrollWidth <= innerWidth'), 'Mobile workflow overflows');
+  await evaluate("document.querySelector('.phase-stop[data-phase=\"launch\"]').click()");
+  assert.equal(await evaluate("document.querySelectorAll('.workflow-task').length"), 4);
+  assert.ok(await evaluate("[...document.querySelectorAll('.workflow-task')].every(el=>el.getBoundingClientRect().width<=innerWidth)"), 'Mobile workflow task cards overflow');
+  await evaluate("document.querySelector('.workflow-task [data-action=\"prompt\"]').click()");
+  assert.equal(await evaluate('reader.open'), true);
+  assert.ok(await evaluate('document.documentElement.scrollWidth <= innerWidth'), 'Mobile prompt reader overflows');
+  await evaluate("document.getElementById('reader-close').click()");
   assert.deepEqual(exceptions, [], 'Browser reported JavaScript errors');
   assert.deepEqual(requests.filter(url => /^https?:/.test(url)), [], 'Offline chart made external network requests');
   assert.ok(!browserFailure);
-  console.log('Browser checks passed: orbit, treemap and capability atlas; exact catalogs, geometry, keyboard drilldown, readers, filters, flow, reduced motion, themes, mobile and offline.');
+  console.log('Browser checks passed: orbit, treemap, atlas and workflow studio; skill bindings, ordered handoffs, gates, prompts, clipboard fallback, filters, navigation, geometry, reduced motion, themes, mobile and offline.');
 } finally {
   if (socket?.readyState === WebSocket.OPEN) {
     socket.send(JSON.stringify({ id: ++nextId, method: 'Browser.close' }));
