@@ -28,12 +28,13 @@
 ## Open the interactive chart
 
 **[Headcount Skill OS](docs/headcount-os.html)** is the default local landing page.
-Explore the rotating 3D particle globe or switch to 2D department/skill/section/reference rings.
+Explore the rotating 3D particle globe or switch to 2D department/skill rings.
+Department names stay visible. Select one to expand readable named skills in the central view.
 Filter by department, search, independent reviewers, or the current workflow phase.
 Use the skills deck to read instructions or prepare prompts from your project brief.
 Drag to rotate, hover to hold, scroll to zoom, and use Focus canvas for an expanded view.
-The large dotted globe shell is decorative; bright stars and 2D nodes represent actual skills,
-instruction sections, and embedded reference documents.
+The large dotted globe shell is decorative; bright stars and 2D nodes represent actual skills.
+Skill readers contain the full instruction sections and embedded reference documents.
 No inbox, calendar, scheduler, or agent execution service is connected or simulated.
 
 **[Workflow studio and capability atlas](docs/capability-atlas.html)** starts with a worked

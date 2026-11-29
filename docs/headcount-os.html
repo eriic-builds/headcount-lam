@@ -109,20 +109,30 @@ input::placeholder{color:var(--cp-text-muted)}
 .stage{position:relative;flex:1;min-height:0;isolation:isolate;overflow:hidden;background:radial-gradient(ellipse at center,var(--cp-accent-soft),var(--cp-bg-elevated) 66%)}
 #universe{display:block;width:100%;height:100%;touch-action:pan-y}
 .orbit{position:absolute;inset:0;pointer-events:none}
-.orbit-button{position:absolute;transform:translate(-50%,-50%);width:44px;height:44px;display:grid;place-content:center;border:1px solid var(--cp-border-strong);background:var(--cp-bg-elevated);color:var(--cp-text);border-radius:50%;pointer-events:auto}
-.orbit-button svg{width:21px;height:21px}.orbit-button:hover,.orbit-button[aria-pressed=true]{border-color:var(--cp-accent);color:var(--cp-accent);background:var(--cp-surface)}
-.orbit-button .count{position:absolute;top:38px;left:50%;transform:translateX(-50%);padding:0 4px;background:var(--cp-bg-elevated);border:1px solid var(--cp-border);border-radius:5px;font-size:8px;letter-spacing:0}
-.orbit-label{position:absolute;top:52px;left:50%;transform:translateX(-50%);width:130px;text-align:center;font-size:10px;background:var(--cp-surface);border:1px solid var(--cp-border);padding:4px;border-radius:5px;opacity:0;pointer-events:none}
-.orbit-button:hover .orbit-label,.orbit-button:focus-visible .orbit-label{opacity:1}
+.orbit-button{position:absolute;transform:translate(-50%,-50%);width:168px;height:46px;display:grid;grid-template-columns:18px minmax(0,1fr) 18px;align-items:center;gap:8px;padding:8px;border:1px solid var(--cp-border-strong);background:var(--cp-surface);color:var(--cp-text);border-radius:.625rem;pointer-events:auto;text-align:left}
+.orbit-button svg{width:18px;height:18px}.orbit-button:hover,.orbit-button[aria-pressed=true]{border-color:var(--cp-accent);color:var(--cp-accent);background:var(--cp-surface)}
+.orbit-button .count{font-size:10px;letter-spacing:0;text-align:right}
+.orbit-label{font-size:12px;line-height:1.2;overflow-wrap:anywhere}
 .core{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);border:1px solid var(--cp-accent);border-radius:50%;width:58px;height:58px;background:var(--cp-surface);color:var(--cp-text);display:flex;align-items:center;justify-content:center;flex-direction:column;font-size:12px;z-index:1}
 .core small{color:var(--cp-accent);font:7px Consolas,"Courier New",Courier,monospace;letter-spacing:.1em}
+.inspecting #orbit,.inspecting .core{display:none}
+.skill-network{position:absolute;inset:62px 12px 12px;background:var(--cp-bg-elevated);border:1px solid var(--cp-border);border-radius:16px;display:flex;flex-direction:column;padding:16px;min-height:0}
+.network-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;border-bottom:1px solid var(--cp-border);padding-bottom:12px;margin-bottom:12px}
+.network-heading h3{font-size:18px;line-height:1.3;margin:0;font-weight:500}.network-heading p{font-size:11px;color:var(--cp-text-muted);margin:4px 0 0}
+.network-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;overflow:auto;min-height:0;scrollbar-width:thin;align-content:start;padding:2px}
+.network-node{min-width:0;border:1px solid var(--cp-border);border-left:3px solid var(--cp-accent);border-radius:.625rem;background:var(--cp-surface);padding:12px;display:flex;flex-direction:column;gap:8px}
+.network-node.selected{outline:2px solid var(--cp-accent);outline-offset:-2px}
+.network-node .skill-name{font-size:14px;min-height:44px;font-weight:500}.network-node p{font-size:12px;line-height:1.5;color:var(--cp-text-muted);margin:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.network-node .eyebrow{color:var(--cp-accent);font-size:10px;letter-spacing:.02em}
+.network-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto}.network-actions .button{font-size:12px;min-height:36px;color:var(--cp-text)}
 .hud{position:absolute;left:8px;top:6px;right:8px;display:flex;justify-content:space-between;align-items:start;gap:16px;pointer-events:none}
 .hud .eyebrow{color:var(--cp-accent)}.hud p{font-size:10px;color:var(--cp-text-muted);margin:4px 0}
-.zoom{position:absolute;right:8px;bottom:12px;display:flex;gap:4px}.zoom .button{width:32px;padding:6px;min-height:32px}
+.zoom{display:flex;gap:4px}.zoom .button{width:32px;padding:6px;min-height:32px}
 .tooltip{position:absolute;max-width:240px;padding:10px 12px;border:1px solid var(--cp-accent);border-radius:.625rem;background:var(--cp-surface);color:var(--cp-text);font-size:12px;pointer-events:none;z-index:3}
 .tooltip small{display:block;color:var(--cp-text-muted);font-size:10px}
 .empty{position:absolute;left:50%;top:58%;transform:translateX(-50%);padding:12px;text-align:center;background:var(--cp-surface);border:1px solid var(--cp-border);border-radius:.625rem;max-width:280px;color:var(--cp-text-muted)}
-.scene-bottom{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 0 14px;color:var(--cp-text-muted);font-size:9px}
+.scene-bottom{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 0 14px;color:var(--cp-text-muted);font-size:11px}
+.scene-actions{display:flex;align-items:center;gap:4px;flex:none;flex-wrap:wrap}
 .scene-bottom .mono{font-size:9px;letter-spacing:.02em}
 .case-title{font-size:18px;line-height:1.2;letter-spacing:-.02em;font-weight:500;margin:0 0 8px}
 .phase-list{margin:16px 0 12px}
@@ -154,14 +164,18 @@ dialog::backdrop{background:var(--cp-overlay)}
 .gate-box{background:var(--cp-accent-soft);border:1px solid var(--cp-accent);border-radius:16px;padding:20px;margin-top:24px}
 .prompt-field{min-height:300px}
 .focus-mode .sidebar{display:none}.focus-mode .layout{grid-template-columns:1fr}.focus-mode .search-wrap{max-width:420px}
-@media(max-width:1200px){.layout{grid-template-columns:210px minmax(0,1fr) 260px;gap:14px}.shell{padding:12px 16px 0}.metrics{gap:14px}.deck{grid-template-columns:1fr}.orbit-button{width:40px;height:40px}.orbit-button .count{top:34px}.orbit-button svg{width:18px;height:18px}}
+@media(max-width:1200px){.layout{grid-template-columns:210px minmax(0,1fr) 260px;gap:14px}.shell{padding:12px 16px 0}.metrics{gap:14px}.deck{grid-template-columns:1fr}.orbit-button{gap:4px}.orbit-button svg{width:16px;height:16px}.network-grid{grid-template-columns:1fr}}
+@media(max-height:850px) and (min-width:901px){.left .panel:first-child .note{display:none}.module{padding:7px 0}.panel{padding-bottom:12px;margin-bottom:12px}textarea{height:88px;min-height:88px}.panel-heading{margin-bottom:10px}}
 @media(max-width:900px){
  body{overflow:auto}.shell{padding:12px}.topbar{height:auto;min-height:72px;flex-wrap:wrap;padding:12px 0;gap:12px}.metrics{display:none}
  h1{font-size:21px}.top-actions{flex-wrap:wrap}.layout{height:auto;grid-template-columns:1fr;gap:12px}.central{order:-1;min-height:570px}
  .stage{height:500px;flex:none}.sidebar{overflow:visible;padding:16px 0}.department-list{max-height:280px;min-height:0}.deck{max-height:420px;grid-template-columns:repeat(2,minmax(0,1fr))}
  .left,.right{display:block}.left .department-list{max-height:280px}.right .deck{max-height:420px}
  .tools{padding-top:12px}.search-wrap{max-width:none;min-width:170px}.footer{height:auto;min-height:36px;flex-wrap:wrap}.scene-bottom{flex-wrap:wrap}
- .orbit-button{width:44px;height:44px}.orbit-button .count{top:38px}.department-row,.phase-row{min-height:44px}
+ .orbit-button{gap:4px}.department-row,.phase-row{min-height:44px}.network-grid{grid-template-columns:1fr}.skill-network{padding:12px}.network-heading{align-items:start}.network-heading h3{font-size:16px}
+ .orbit{inset:62px 8px 66px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;overflow:auto;align-content:start;pointer-events:auto}
+ .orbit-button{position:static;transform:none;width:100%!important;height:60px}.orbit-label{font-size:12px}.core{top:auto;bottom:8px;width:120px;height:42px;transform:translateX(-50%);border-radius:.625rem}
+ .network-heading .button{min-height:44px}.network-actions .button{min-height:44px}
  .top-actions .button{min-height:40px}.icon-button{width:36px;height:36px}.skill-name{min-height:44px}
  .focus-mode .central{min-height:calc(100dvh - 140px)}.focus-mode .stage{height:calc(100dvh - 240px);min-height:450px}
 }
@@ -188,11 +202,11 @@ dialog::backdrop{background:var(--cp-overlay)}
    <label class="search-wrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><circle cx="10" cy="10" r="6"/><path d="m15 15 6 6"/></svg><input id="search" type="search" placeholder="Search 172 real skills..." aria-label="Search departments and skills"></label></div>
   <div class="stage" id="stage"><canvas id="universe" role="img" tabindex="0" aria-label="Rotating 3D skill globe. Drag to rotate, scroll or use plus and minus to zoom. Use the department buttons and skills deck for keyboard access."></canvas>
    <div class="orbit" id="orbit"></div><button class="core" id="ceo" aria-label="CEO: reset to the whole organization">CEO<small>HEADCOUNT</small></button>
+   <section class="skill-network" id="skill-network" aria-label="Expanded named skills" hidden></section>
    <div class="hud"><div><div class="eyebrow" id="scene-title">Skill universe / 3D</div><p id="scene-detail">Drag to rotate / hover to hold / scroll to zoom</p></div><div><span class="badge" id="scene-count" role="status" aria-live="polite"></span></div></div>
    <div class="tooltip" id="tooltip" hidden></div><div class="empty" id="empty" hidden>No matching skills. Clear the search or reset the filters.</div>
-   <div class="zoom"><button class="button" id="zoom-out" aria-label="Zoom out">−</button><button class="button" id="zoom-reset" aria-label="Reset zoom">1:1</button><button class="button" id="zoom-in" aria-label="Zoom in">+</button></div>
   </div>
-  <div class="scene-bottom"><span id="legend">Bright stars = real skills and references. Outer dotted shell = decorative.</span><div><button class="button" id="reviewers" aria-pressed="false">Reviewers</button> <button class="button" id="workflow-lens" aria-pressed="false">Workflow lens</button></div></div>
+  <div class="scene-bottom"><span id="legend">Stars = real skills. Dotted shell = decorative.</span><div class="scene-actions"><div class="zoom"><button class="button" id="zoom-out" aria-label="Zoom out">−</button><button class="button" id="zoom-reset" aria-label="Reset zoom">1:1</button><button class="button" id="zoom-in" aria-label="Zoom in">+</button></div><button class="button" id="reviewers" aria-pressed="false">Reviewers</button><button class="button" id="workflow-lens" aria-pressed="false">Workflow lens</button></div></div>
  </section>
  <aside class="sidebar right" aria-label="Workflow and skills deck">
   <section class="panel"><div class="panel-heading"><h2>Use-case workflow</h2><button class="button" id="phase-details">Open phase</button></div><h3 class="case-title">Launch a B2B product.</h3><p class="note">A worked private-beta process. Explore stages; navigation is not execution or approval.</p><div class="phase-list" id="phases"></div><div class="gate-preview" id="phase-output"></div></section>
@@ -277,8 +291,6 @@ function background(){
   const x=col*stepX,y=row*stepY+(col%2)*stepY/2;
   ctx.beginPath();for(let n=0;n<6;n++){const a=n*Math.PI/3,px=x+Math.cos(a)*size,py=y+Math.sin(a)*size;if(n)ctx.lineTo(px,py);else ctx.moveTo(px,py);}ctx.closePath();ctx.stroke();
  }
- const orbit=Math.max(50,Math.min(width,height)*.435);
- ctx.globalAlpha=.23;ctx.beginPath();ctx.ellipse(width/2,height/2,orbit,orbit,0,0,Math.PI*2);ctx.stroke();
 }
 function drawGlobe(items){
  const radius=Math.min(width,height)*.30*zoom,visible=new Set(items.map(i=>i.key)),keys=workflowKeys();
@@ -288,12 +300,6 @@ function drawGlobe(items){
  for(const p of stars){
   const active=visible.has(p.item.key),accent=active&&(selectedDepartment||keys.has(p.item.key)||selectedSkill===p.item.key);
   const alpha=active?.65+(p.z+.6)*.2:.035,color=active?(accent?palette.text:palette.accent):palette.muted;
-  const refs=[...p.item.sections,...p.item.s.references];
-  refs.forEach((ref,i)=>{
-   const a=(i+1)*2.399963+p.item.si,offset=8+(i%7)*3;
-   const x=p.x+Math.cos(a)*offset*p.scale,y=p.y+Math.sin(a)*offset*p.scale;
-   line(p.x,p.y,x,y,active?.26:.02,color);dot(x,y,.9*p.scale,color,active?alpha*.8:.025);
-  });
   if(active){ctx.shadowBlur=p.item.key===selectedSkill||p.item.key===hovered?14:5;ctx.shadowColor=palette.accent;}
   const r=(accent?2.5:1.9)*p.scale;dot(p.x,p.y,r,color,alpha);ctx.shadowBlur=0;
   if(active)projected.push({x:p.x,y:p.y,r,z:p.z,key:p.item.key});
@@ -304,14 +310,12 @@ function ringLayout(){
  return DEPARTMENTS.map(d=>{const span=d.skills.length/SKILLS.length*Math.PI*2,result={d,start,span};start+=span;return result;});
 }
 function drawRings(items){
- const base=Math.min(width,height)*.385*zoom,visible=new Set(items.map(i=>i.key)),keys=workflowKeys();
+ const base=Math.min(width,height)*.30*zoom,visible=new Set(items.map(i=>i.key)),keys=workflowKeys();
  for(const sector of ringLayout()){
-  const centerAngle=sector.start+sector.span/2,anchorR=base*.28,ax=width/2+Math.cos(centerAngle)*anchorR,ay=height/2+Math.sin(centerAngle)*anchorR;
+  const centerAngle=sector.start+sector.span/2,anchorR=base*.48,ax=width/2+Math.cos(centerAngle)*anchorR,ay=height/2+Math.sin(centerAngle)*anchorR;
   const selected=items.some(i=>i.d.slug===sector.d.slug);
   line(width/2,height/2,ax,ay,selected?.25:.035,palette.accent);
-  for(let layer=0;layer<12;layer++){
-   ctx.globalAlpha=selected?.12:.025;ctx.strokeStyle=palette.accent;ctx.lineWidth=.7;ctx.beginPath();ctx.arc(width/2,height/2,base*(.5+layer*.04),sector.start+.02,sector.start+sector.span-.02);ctx.stroke();
-  }
+  ctx.globalAlpha=selected?.25:.025;ctx.strokeStyle=palette.accent;ctx.lineWidth=1;ctx.beginPath();ctx.arc(width/2,height/2,base,sector.start+.02,sector.start+sector.span-.02);ctx.stroke();
   dot(ax,ay,selected?5:3,palette.accent,selected?.8:.06);
   if(selected)departmentProjected.push({x:ax,y:ay,r:5,z:1,department:sector.d.slug});
   if(selectedDepartment===sector.d.slug||hoveredDepartment===sector.d.slug){
@@ -319,38 +323,44 @@ function drawRings(items){
   }
   sector.d.skills.forEach((s,si)=>{
    const item=skillIndex.get(`${sector.d.slug}:${s.name}`),active=visible.has(item.key);
-   const angle=sector.start+sector.span*(si+.5)/sector.d.skills.length,radius=base*.5;
+   const angle=sector.start+sector.span*(si+.5)/sector.d.skills.length,radius=base*(.78+(si%3)*.075);
    const x=width/2+Math.cos(angle)*radius,y=height/2+Math.sin(angle)*radius,highlight=active&&(keys.has(item.key)||selectedDepartment||selectedSkill===item.key);
    line(ax,ay,x,y,active?.2:.025);
-   const fragments=[...item.sections.map(title=>({title,kind:'section'})),...s.references.map(ref=>({title:ref.title,kind:'reference'}))];
-   fragments.forEach((fragment,index)=>{
-    const rr=base*(.56+(index*.40/Math.max(11,fragments.length))),a=angle;
-    const rx=width/2+Math.cos(a)*rr,ry=height/2+Math.sin(a)*rr;
-    const color=fragment.kind==='reference'?palette.text:palette.accent;
-    line(x,y,rx,ry,active?.22:.015,palette.accent);dot(rx,ry,1.4,color,active?.75:.02);
-   });
    const r=highlight?3.7:2.5;dot(x,y,r,highlight?palette.text:palette.accent,active?.94:.04);
    if(active)projected.push({x,y,r,z:1,key:item.key});
   });
  }
 }
-function wantsMotion(){return mode==='globe'&&!userPaused&&!held&&!reader.open&&!document.hidden&&visibleSkills().length>0;}
+function wantsMotion(){return mode==='globe'&&!userPaused&&!held&&!reader.open&&!document.hidden&&!stage.classList.contains('inspecting')&&visibleSkills().length>0;}
 function paint(time=performance.now()){
  frame=0;const dt=Math.min(.05,lastTime?(time-lastTime)/1000:0);lastTime=time;
  if(wantsMotion())yaw+=dt*.12;
- projected=[];departmentProjected=[];background();const items=visibleSkills();if(mode==='globe')drawGlobe(items);else drawRings(items);ctx.globalAlpha=1;frameCounter++;
+ projected=[];departmentProjected=[];background();const items=visibleSkills();if(mode==='globe')drawGlobe(items);else drawRings(items);
+ if(width>500&&!stage.classList.contains('inspecting')){
+  for(const button of document.querySelectorAll('.orbit-button:not([hidden])')){
+   const members=projected.filter(p=>skillIndex.get(p.key).d.slug===button.dataset.department);if(!members.length)continue;
+   const target=departmentProjected.find(p=>p.department===button.dataset.department)||{x:members.reduce((n,p)=>n+p.x,0)/members.length,y:members.reduce((n,p)=>n+p.y,0)/members.length};
+   const x=parseFloat(button.style.left),y=parseFloat(button.style.top),edge=x+(x<width/2?1:-1)*parseFloat(button.style.width)/2;
+   line(edge,y,target.x,target.y,.32,palette.accent);
+  }
+ }
+ ctx.globalAlpha=1;frameCounter++;
  if(wantsMotion())frame=requestAnimationFrame(paint);
 }
 function refreshMotion(){
  if(frame)cancelAnimationFrame(frame);frame=0;lastTime=0;paint();
  const button=document.getElementById('motion');button.setAttribute('aria-pressed',String(!userPaused));button.textContent=userPaused?'Paused':'Motion';
- document.getElementById('motion-status').textContent=mode==='rings'?'Static 2D membership map':reader.open?'Motion held / reader open':held?'Motion held / inspecting':userPaused?'Motion paused':'Rotating locally / no services connected';
+ document.getElementById('motion-status').textContent=stage.classList.contains('inspecting')?'Named skills / overview motion held':mode==='rings'?'Static 2D membership map':reader.open?'Motion held / reader open':held?'Motion held / inspecting':userPaused?'Motion paused':'Rotating locally / no services connected';
 }
 function resize(){
  const rect=stage.getBoundingClientRect();width=Math.max(1,rect.width);height=Math.max(1,rect.height);
  const dpr=Math.min(2,devicePixelRatio||1);canvas.width=Math.round(width*dpr);canvas.height=Math.round(height*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);
- const radius=Math.max(50,Math.min(width,height)*.435);
- document.querySelectorAll('.orbit-button').forEach((button,index)=>{const a=-Math.PI/2+index*Math.PI*2/DEPARTMENTS.length;button.style.left=`${width/2+Math.cos(a)*radius}px`;button.style.top=`${height/2+Math.sin(a)*radius}px`;});
+ const buttons=[...document.querySelectorAll('.orbit-button:not([hidden])')],rows=Math.ceil(buttons.length/2),nodeWidth=Math.min(200,Math.max(150,width*.32));
+ buttons.forEach((button,index)=>{
+  const column=index<rows?0:1,row=index%rows;
+  button.style.width=`${nodeWidth}px`;button.style.left=`${column?width-nodeWidth/2-4:nodeWidth/2+4}px`;
+  button.style.top=`${rows===1?height/2:78+row*(height-120)/(rows-1)}px`;
+ });
  refreshMotion();
 }
 function pick(x,y){
@@ -369,7 +379,7 @@ function renderDepartments(){
  const list=document.getElementById('departments'),orbit=document.getElementById('orbit');
  if(!list.children.length)DEPARTMENTS.forEach(d=>{
   const row=el('button','department-row');row.dataset.department=d.slug;row.append(icon(GLYPHS[d.slug]),el('span','label',d.title),el('span','count',d.skills.length));row.addEventListener('click',()=>setDepartment(d.slug));list.append(row);
-  const button=el('button','orbit-button');button.dataset.department=d.slug;button.setAttribute('aria-label',`${d.title}, ${d.skills.length} skills. Filter department.`);button.append(icon(GLYPHS[d.slug]),el('span','count',d.skills.length),el('span','orbit-label',d.title));button.addEventListener('click',()=>setDepartment(d.slug));orbit.append(button);
+  const button=el('button','orbit-button');button.dataset.department=d.slug;button.setAttribute('aria-label',`${d.title}, ${d.skills.length} skills. Expand named skills.`);button.append(icon(GLYPHS[d.slug]),el('span','orbit-label',d.title),el('span','count',d.skills.length));button.addEventListener('click',()=>setDepartment(d.slug));orbit.append(button);
  });
  for(const d of DEPARTMENTS){
   const count=SKILLS.filter(item=>item.d.slug===d.slug&&(!reviewerOnly||d.reviewer)&&(!workflowLens||workflowKeys().has(item.key))&&
@@ -393,7 +403,7 @@ function renderDeck(){
   const actions=el('div','card-actions');actions.append(
    buttonAction(ICONS.prompt,`Prepare prompt for ${item.key}`,()=>openPrompt(item)),
    buttonAction(ICONS.read,`Read ${item.key}`,()=>openSkill(item)),
-   buttonAction(ICONS.focus,`Highlight ${item.key}`,()=>{selectedSkill=item.key;renderDeck();refreshMotion();})
+   buttonAction(ICONS.focus,`Highlight ${item.key}`,()=>{selectedDepartment=item.d.slug;selectedSkill=item.key;renderPanels();document.querySelector(`#skill-network [data-skill="${item.key}"]`)?.scrollIntoView({block:'nearest'});})
   );card.append(actions);deck.append(card);
  }
  if(!items.length)deck.append(el('p','note','No matching skills in this view. Try All skills or clear the filters.'));
@@ -409,14 +419,34 @@ function renderPhases(){
 }
 function renderPanels(){
  renderDepartments();renderPhases();renderDeck();
+ renderNetwork();
  document.getElementById('globe-mode').setAttribute('aria-pressed',String(mode==='globe'));document.getElementById('rings-mode').setAttribute('aria-pressed',String(mode==='rings'));
  document.getElementById('deck-scope').setAttribute('aria-pressed',String(deckAll));document.getElementById('deck-scope').textContent=deckAll?'Phase skills':'All skills';
  document.getElementById('scene-title').textContent=selectedDepartment?DEPARTMENTS.find(d=>d.slug===selectedDepartment).title:mode==='globe'?'Skill universe / 3D':'Skill map / 2D rings';
  document.getElementById('scene-count').textContent=`${visibleSkills().length} / ${SKILLS.length} skills`;
- document.getElementById('scene-detail').textContent=mode==='globe'?'Drag to rotate / hover to hold / scroll to zoom':'CEO → departments → skills → sections and embedded references';
- document.getElementById('legend').textContent=mode==='globe'?'Bright stars = real skills, sections and references. Outer shell = decorative.':'Large dots = skills. Small dots = actual instruction sections and reference documents.';
+ document.getElementById('scene-detail').textContent=selectedDepartment?'Named skills / select instructions or prepare a prompt':mode==='globe'?'Select a labeled department to expand its skills':'CEO → departments → named skills → instructions and embedded references';
+ document.getElementById('legend').textContent=mode==='globe'?'Stars = real skills. Dotted shell = decorative. Department labels expand named skills.':'Department branches connect to real skills. Select a department to read named skills.';
  canvas.setAttribute('aria-label',mode==='globe'?'3D skill globe. Drag to rotate; plus, minus and arrow keys adjust the view. Use the skills deck for keyboard access.':'2D skill and reference rings. Click a skill to read it. Use the department buttons and skills deck for keyboard access.');
  document.getElementById('empty').hidden=visibleSkills().length>0;resize();
+}
+function renderNetwork(){
+ const network=document.getElementById('skill-network'),items=visibleSkills();
+ const inspecting=Boolean(selectedDepartment||search.value.trim()||reviewerOnly||workflowLens);
+ document.querySelector('.zoom').hidden=inspecting&&items.length>0;
+ stage.classList.toggle('inspecting',inspecting&&items.length>0);network.hidden=!inspecting||!items.length;network.replaceChildren();
+ if(network.hidden)return;
+ const title=selectedDepartment?DEPARTMENTS.find(d=>d.slug===selectedDepartment).title:search.value.trim()?'Search results':reviewerOnly?'Independent reviewers':WORKFLOW.phases[phaseIndex].title;
+ const heading=el('header','network-heading'),text=el('div'),back=el('button','button','All departments');
+ back.setAttribute('aria-label','Back to the whole organization');back.addEventListener('click',resetFilters);
+ text.append(el('h3','',`CEO / ${title}`),el('p','',`${items.length} real skills. Read instructions or prepare a contextual prompt.`));heading.append(text,back);
+ const grid=el('div','network-grid');network.append(heading,grid);
+ for(const item of items){
+  const node=el('article','network-node'+(selectedSkill===item.key?' selected':''));node.dataset.skill=item.key;
+  const name=el('button','skill-name',readable(item.s.name));name.addEventListener('click',()=>openSkill(item));
+  node.append(el('span','eyebrow',item.d.title+(item.d.reviewer?' / Read-only review':'')),name,el('p','',item.s.summary||item.s.trigger));
+  const actions=el('div','network-actions'),read=el('button','button','Read instructions'),prompt=el('button','button','Prepare prompt');
+  read.addEventListener('click',()=>openSkill(item));prompt.addEventListener('click',()=>openPrompt(item));actions.append(read,prompt);node.append(actions);grid.append(node);
+ }
 }
 function dialog(title,url){
  document.getElementById('reader-title').textContent=title;const source=document.getElementById('reader-source');source.hidden=!url;if(url)source.href=url;
@@ -480,7 +510,7 @@ function openPhase(){
 function openGuide(){
  const body=dialog('How to use Headcount Skill OS','https://github.com/eriic-builds/headcount-lam/blob/main/docs/GETTING-STARTED.md');
  const sections=[
-  ['Explore the real organization','The outer icons are departments. Bright globe stars are real skills, their instruction sections, and embedded reference documents; the large dotted shell is decorative. In 2D rings, large inner dots are skills and their spokes carry actual section and reference nodes. Hover holds the globe still; drag rotates it; scroll or + / − zooms. Department buttons and the skills deck provide keyboard access.'],
+  ['Explore the real organization','Department names stay visible in both views. Globe stars and ring branches represent real skills; the large dotted globe shell is decorative. Select a department to replace the overview with readable, named skills. Each skill has instruction and prompt buttons; its reader includes actual Markdown sections and embedded reference documents. Use All departments to return. Switching between 3D globe and 2D rings returns to the whole organization and clears diagram filters, not your project brief or phase. Hover holds the globe still; drag rotates it; scroll or + / − zooms. All labeled controls support keyboard access.'],
   ['Use a workflow lens','Choose a launch phase to see its recommended skills. Workflow lens restricts the universe to that phase. Department, search and reviewer filters narrow the view. All skills switches the deck to the entire matching catalog. Open phase shows ordered groups, handoff artifacts and human gates.'],
   ['Prepare, then run in your assistant','Edit the project brief. Open a skill to read its exact instructions. The triangle button prepares a prompt, it does not execute it. Authenticate Git for this private repository, install only the phase departments in Claude Code, and attach the input artifacts. In other assistants, use their plugin setup and name the skill in your request.'],
   ['Keep evidence and approval explicit','Groups run in order. Parallel work needs stable inputs, separate outputs and non-overlapping write surfaces. Security and legal-risk reviews are independent and read-only. Resolve blockers and obtain human approval before rollout. There is no connected email, calendar, scheduler or agent runtime, and no simulated completion status.'],
@@ -491,7 +521,7 @@ function openGuide(){
 function resetFilters(){
  selectedDepartment='';selectedSkill='';search.value='';reviewerOnly=false;workflowLens=false;hovered='';document.getElementById('reviewers').setAttribute('aria-pressed','false');document.getElementById('workflow-lens').setAttribute('aria-pressed','false');tooltip();renderPanels();
 }
-function setMode(next){mode=next;hovered='';tooltip();renderPanels();}
+function setMode(next){mode=next;resetFilters();}
 document.getElementById('globe-mode').addEventListener('click',()=>setMode('globe'));
 document.getElementById('rings-mode').addEventListener('click',()=>setMode('rings'));
 document.getElementById('motion').addEventListener('click',()=>{motionOverride=true;userPaused=!userPaused;refreshMotion();});

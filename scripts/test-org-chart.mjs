@@ -431,15 +431,21 @@ try {
   await send('Input.dispatchMouseEvent', { type: 'mouseReleased', button: 'left', clickCount: 1, ...departmentHit });
   assert.equal(await evaluate('visibleSkills().length'), 19, 'Inner department anchor did not filter membership');
   await evaluate("document.getElementById('ceo').click()");
-  await evaluate("document.querySelector('.orbit-button[data-department=\"technology\"]').click()");
+  const departmentButton = await evaluate("(()=>{const r=document.querySelector('.orbit-button[data-department=\"technology\"]').getBoundingClientRect();return{x:r.x+r.width/2,y:r.y+r.height/2};})()");
+  await send('Input.dispatchMouseEvent', {type:'mousePressed',button:'left',clickCount:1,...departmentButton});
+  await send('Input.dispatchMouseEvent', {type:'mouseReleased',button:'left',clickCount:1,...departmentButton});
   assert.equal(await evaluate('visibleSkills().length'), 19);
   assert.equal(await evaluate("document.querySelectorAll('#deck .skill-card').length"), 19);
+  assert.equal(await evaluate("document.querySelectorAll('#skill-network .network-node').length"), 19, 'Department selection did not expand named central skills');
+  assert.deepEqual(await evaluate("[...document.querySelectorAll('#skill-network .network-node')].map(n=>n.dataset.skill)"),
+    await evaluate("visibleSkills().map(i=>i.key)"), 'Expanded department lost real skills');
   assert.equal(await evaluate("document.querySelector('.department-row[data-department=\"technology\"]').getAttribute('aria-pressed')"), 'true');
-  const apiPoint = await evaluate("(()=>{const p=projected.find(p=>p.key==='technology:api-design'),r=canvas.getBoundingClientRect();return{x:p.x+r.x,y:p.y+r.y};})()");
+  await evaluate("document.querySelector('#skill-network [data-skill=\"technology:api-design\"] .skill-name').scrollIntoView({block:'nearest'})");
+  const apiPoint = await evaluate("(()=>{const r=document.querySelector('#skill-network [data-skill=\"technology:api-design\"] .skill-name').getBoundingClientRect();return{x:r.x+r.width/2,y:r.y+r.height/2};})()");
   await send('Input.dispatchMouseEvent', { type: 'mouseMoved', ...apiPoint });
   await send('Input.dispatchMouseEvent', { type: 'mousePressed', button: 'left', clickCount: 1, ...apiPoint });
   await send('Input.dispatchMouseEvent', { type: 'mouseReleased', button: 'left', clickCount: 1, ...apiPoint });
-  assert.equal(await evaluate('reader.open'), true, 'Canvas picking did not activate the actual skill');
+  assert.equal(await evaluate('reader.open'), true, 'Visible named skill did not activate its actual instructions');
   assert.ok(await evaluate("document.getElementById('reader-title').textContent.includes('Api Design')"));
   assert.ok(await evaluate("document.getElementById('reader-body').textContent.includes('## Never')"));
   await evaluate("document.getElementById('reader-close').click(); document.getElementById('ceo').click(); document.getElementById('zoom-in').click()");
@@ -449,6 +455,7 @@ try {
   await evaluate("search.value='threat-modeling'; search.dispatchEvent(new Event('input'))");
   assert.equal(await evaluate('visibleSkills().length'), 1);
   assert.equal(await evaluate('projected[0].key'), 'security:threat-modeling');
+  assert.equal(await evaluate("document.querySelector('#skill-network .skill-name').textContent"), 'Threat Modeling', 'Search only changed dots, not visible named results');
   await evaluate("document.getElementById('ceo').click(); document.getElementById('reviewers').click()");
   assert.equal(await evaluate('visibleSkills().length'), 16);
   assert.equal(await evaluate("document.querySelectorAll('.orbit-button:not([hidden])').length"), 2);
@@ -458,6 +465,7 @@ try {
   await evaluate("document.getElementById('ceo').click(); document.getElementById('workflow-lens').click()");
   assert.equal(await evaluate('visibleSkills().length'), 6);
   assert.equal(await evaluate('projected.length'), 6);
+  assert.equal(await evaluate("document.querySelectorAll('#skill-network .network-node').length"), 6, 'Workflow lens did not show the six named phase skills');
   await captureAtlas('skill-os-workflow-lens.png');
   const osWorkflow = await evaluate('WORKFLOW');
   for (const phase of osWorkflow.phases) {
@@ -492,6 +500,42 @@ try {
   await evaluate("document.getElementById('focus').click(); document.getElementById('theme').click()");
   assert.equal(await evaluate('document.documentElement.dataset.theme'), 'light');
   await captureAtlas('skill-os-light.png');
+  for (const viewport of [{width:1366,height:768},{width:1440,height:900}]) {
+    await send('Emulation.setDeviceMetricsOverride', {...viewport,deviceScaleFactor:1,mobile:false});
+    await waitFor(`Math.abs(stage.getBoundingClientRect().width-width)<1 && innerWidth===${viewport.width}`);
+    await evaluate("document.getElementById('ceo').click()");
+    await captureAtlas(`skill-os-laptop-${viewport.width}.png`);
+    assert.ok(await evaluate(`(()=>{
+      const bounds=stage.getBoundingClientRect(),nodes=[...document.querySelectorAll('.orbit-button')];
+      return nodes.every(n=>{const r=n.getBoundingClientRect(),label=n.querySelector('.orbit-label');
+        return r.left>=bounds.left&&r.right<=bounds.right&&r.top>=bounds.top+50&&r.bottom<=bounds.bottom&&getComputedStyle(label).fontSize==='12px'&&label.scrollHeight<=r.height-10;
+      })&&nodes.every((a,i)=>nodes.every((b,j)=>{const x=a.getBoundingClientRect(),y=b.getBoundingClientRect();
+        return i===j||x.right<=y.left||y.right<=x.left||x.bottom<=y.top||y.bottom<=x.top;
+      }));
+    })()`), 'Department names overlap, clip, or require hover at a normal laptop size');
+    await evaluate("document.querySelector('.orbit-button[data-department=\"technology\"]').click()");
+    assert.equal(await evaluate("document.querySelectorAll('#skill-network .network-node').length"),19);
+    assert.ok(await evaluate("getComputedStyle(document.getElementById('skill-network')).display!=='none'"), 'Expanded central view is hidden');
+    await captureAtlas(`skill-os-expanded-${viewport.width}.png`);
+    await evaluate("document.querySelector('#skill-network .network-heading .button').click()");
+    assert.equal(await evaluate("document.getElementById('skill-network').hidden"),true, 'Visible back button did not restore the department overview');
+    assert.ok(await evaluate(`(()=>{
+      const controls=[...document.querySelectorAll('.zoom .button')],nodes=[...document.querySelectorAll('.orbit-button')];
+      return controls.every(c=>nodes.every(n=>{const a=c.getBoundingClientRect(),b=n.getBoundingClientRect();
+        return a.right<=b.left||b.right<=a.left||a.bottom<=b.top||b.bottom<=a.top;
+      }));
+    })()`), 'Zoom controls cover a department target');
+  }
+  await evaluate("document.querySelector('.skill-card[data-skill=\"technology:api-design\"] [aria-label^=\"Highlight\"]').click()");
+  assert.equal(await evaluate("document.querySelector('#skill-network .network-node.selected').dataset.skill"),'technology:api-design','Deck highlight did not reveal its named skill in the center');
+  const retainedBrief = await evaluate("document.getElementById('brief').value");
+  const retainedPhase = await evaluate('phaseIndex');
+  await evaluate("document.getElementById('globe-mode').click()");
+  assert.equal(await evaluate("document.getElementById('skill-network').hidden"),true,'Switching views left the old expanded panel covering the globe');
+  assert.equal(await evaluate('visibleSkills().length'),172);
+  assert.equal(await evaluate("document.getElementById('brief').value"),retainedBrief);
+  assert.equal(await evaluate('phaseIndex'),retainedPhase);
+  await send('Emulation.setDeviceMetricsOverride', {width:1920,height:1120,deviceScaleFactor:1,mobile:false});
   await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
   await send('Page.navigate', { url: `${pathToFileURL(join(root, 'docs', 'headcount-os.html')).href}?scoutTheme=dark` });
   await waitFor("typeof projected !== 'undefined' && projected.length===172");
@@ -505,6 +549,12 @@ try {
   await waitFor('width<400');
   assert.ok(await evaluate('document.documentElement.scrollWidth<=innerWidth'), 'Mobile Skill OS overflows');
   assert.ok(await evaluate("[...document.querySelectorAll('.orbit-button')].every(el=>el.getBoundingClientRect().width>=44)"), 'Mobile department controls are too small');
+  await captureAtlas('skill-os-mobile-overview.png');
+  await evaluate("document.querySelector('.orbit-button[data-department=\"technology\"]').click()");
+  assert.equal(await evaluate("document.querySelectorAll('#skill-network .network-node').length"),19);
+  assert.ok(await evaluate("document.querySelector('.network-grid').scrollHeight>document.querySelector('.network-grid').clientHeight"), 'Mobile expanded skills cannot scroll');
+  await captureAtlas('skill-os-mobile-expanded.png');
+  await evaluate("document.querySelector('#skill-network .network-heading .button').click()");
   await evaluate("document.getElementById('rings-mode').click(); document.querySelector('.department-row[data-department=\"technology\"]').click(); document.querySelector('.skill-card[data-skill=\"technology:api-design\"] .skill-name').click()");
   assert.equal(await evaluate('reader.open'), true);
   assert.ok(await evaluate('document.documentElement.scrollWidth<=innerWidth'), 'Mobile Skill OS reader overflows');

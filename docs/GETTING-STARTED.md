@@ -136,11 +136,15 @@ tell you what to ask — they are not a substitute for qualified counsel, and th
 ## Seeing what is in it
 
 Start with [Headcount Skill OS](headcount-os.html), the default local landing page. Its 3D particle
-globe and 2D rings connect the CEO, actual departments, skills, instruction sections, and embedded
-reference documents. The smaller nodes come from real Markdown headings and reference files.
-The large dotted globe shell is decorative, not additional catalog data. Select a department,
-search, or use the workflow lens; read skills and prepare prompts in the deck. Drag to rotate,
-hover to hold, and scroll to zoom. The directory and deck support keyboard navigation.
+globe and 2D rings connect the CEO, labeled departments, and actual skills.
+Department names remain visible; selecting one expands readable named skills in the center.
+Search and the workflow lens also open named results. Each skill has explicit instruction and
+prompt buttons; its reader contains full Markdown sections and embedded reference documents.
+Use **All departments** to return to the overview. The large dotted globe shell is decorative,
+not additional catalog data. Drag to rotate, hover to hold, and scroll to zoom.
+Switching between **3D globe** and **2D rings** returns to the whole organization and clears
+diagram filters, but keeps your project brief and chosen phase.
+The labeled controls, directory, and deck support keyboard navigation.
 It runs offline without connected email, calendars, a scheduler, or an agent execution service.
 
 The [workflow studio](capability-atlas.html) shows a worked B2B product launch, from discovery to
