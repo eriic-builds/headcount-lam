@@ -29,4 +29,5 @@ jobs:
             docs/org-chart.html
             docs/department-map.html
             docs/capability-atlas.html
+            docs/headcount-os.html
           if-no-files-found: ignore

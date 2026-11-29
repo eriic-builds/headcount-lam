@@ -229,7 +229,7 @@ dialog::backdrop { background:var(--cp-overlay); }
 <main class="wrap">
   <header class="masthead">
     <div><div class="eyebrow">__REPO__</div><h1>Your expertise, in orbit.</h1><span class="badge">Private repository · Offline-ready</span></div>
-    <div class="masthead-actions"><a class="btn" href="./capability-atlas.html">Workflow studio</a><a class="btn" href="./department-map.html">Department map</a>
+    <div class="masthead-actions"><a class="btn" href="./headcount-os.html">Skill OS</a><a class="btn" href="./capability-atlas.html">Workflow studio</a><a class="btn" href="./department-map.html">Department map</a>
       <button class="btn" id="theme" aria-label="Switch color theme">Switch theme</button></div>
   </header>
   <p class="lede">One center of gravity. Sixteen departments. Every skill within reach.
@@ -709,8 +709,8 @@ body {{ margin:40px; background:var(--cp-bg); color:var(--cp-text);
 font-family:"Segoe UI",Aptos,Calibri,-apple-system,BlinkMacSystemFont,sans-serif; }}
 a {{ color:var(--cp-link); }}
 </style></head><body>
-<p>Open <a href="./org-chart.html">your interactive org chart</a>.</p>
-<script>window.location.replace('./org-chart.html' + window.location.search + window.location.hash);</script>
+<p>Open <a href="./headcount-os.html">your Headcount Skill OS</a>.</p>
+<script>window.location.replace('./headcount-os.html' + window.location.search + window.location.hash);</script>
 </body></html>
 """
 

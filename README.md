@@ -13,19 +13,28 @@
 [Repository checks](https://github.com/eriic-builds/headcount-lam/actions/workflows/checks.yml) · [Contributing](CONTRIBUTING.md)
 
 <p align="center">
-  <a href="docs/org-chart.html">
+  <a href="docs/headcount-os.html">
     <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="docs/assets/org-chart-dark.png">
-      <img alt="The headcount org chart — 16 departments, 172 skills, searchable" src="docs/assets/org-chart-light.png" width="840">
+      <source media="(prefers-color-scheme: dark)" srcset="docs/assets/headcount-os-dark.png">
+      <img alt="Headcount Skill OS — 16 departments, 172 real skills, 3D globe and 2D rings" src="docs/assets/headcount-os-light.png" width="1100">
     </picture>
   </a>
 </p>
 
 <p align="center">
-  <b>Interactive org chart</b> — search every skill, open a department, read the skill offline.
+  <b>Headcount Skill OS</b> — a particle-globe command center for real departments, skills, and workflows.
 </p>
 
 ## Open the interactive chart
+
+**[Headcount Skill OS](docs/headcount-os.html)** is the default local landing page.
+Explore the rotating 3D particle globe or switch to 2D department/skill/section/reference rings.
+Filter by department, search, independent reviewers, or the current workflow phase.
+Use the skills deck to read instructions or prepare prompts from your project brief.
+Drag to rotate, hover to hold, scroll to zoom, and use Focus canvas for an expanded view.
+The large dotted globe shell is decorative; bright stars and 2D nodes represent actual skills,
+instruction sections, and embedded reference documents.
+No inbox, calendar, scheduler, or agent execution service is connected or simulated.
 
 **[Workflow studio and capability atlas](docs/capability-atlas.html)** starts with a worked
 B2B product-launch use case: Discover, Shape the bet, Build & prove, Launch safely, Learn & decide.
@@ -38,7 +47,7 @@ Switch to Capability atlas for the CEO-centered department constellation and spe
 ![Capability atlas preview](docs/assets/capability-atlas.png)
 
 GitHub displays HTML source, not the running page. Clone this private repository and open
-`docs/org-chart.html` in your browser; the chart is self-contained and needs no server,
+`docs/headcount-os.html` in your browser; the workbench is self-contained and needs no server,
 external fonts, analytics, or public hosting.
 
 The CEO anchors an animated orbital view: departments circle inside, and all skills revolve
@@ -55,7 +64,7 @@ It keeps the orbital version available rather than replacing it.
 ```powershell
 gh repo clone eriic-builds/headcount-lam
 Set-Location headcount-lam
-Invoke-Item .\docs\org-chart.html
+Invoke-Item .\docs\headcount-os.html
 ```
 
 You can also download the `headcount-lam-org-chart` artifact from a successful

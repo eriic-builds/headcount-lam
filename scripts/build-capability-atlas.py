@@ -178,7 +178,7 @@ dialog::backdrop{background:var(--cp-overlay)}
 <body><main class="shell">
 <div class="topbar">
  <div class="wordmark"><svg class="brand" viewBox="0 0 32 32" fill="none" stroke="currentColor" aria-hidden="true"><circle cx="16" cy="16" r="4"/><circle cx="16" cy="16" r="12"/><path d="M16 0v8m0 16v8M0 16h8m16 0h8"/></svg>headcount<span class="mono">/ LAM</span></div>
- <nav class="toplinks" aria-label="Other views"><a href="./org-chart.html">Orbit</a><a href="./department-map.html">Treemap</a><button class="text-button" id="theme">Light / dark</button></nav>
+ <nav class="toplinks" aria-label="Other views"><a href="./headcount-os.html">Skill OS</a><a href="./org-chart.html">Orbit</a><a href="./department-map.html">Treemap</a><button class="text-button" id="theme">Light / dark</button></nav>
 </div>
 <header class="intro"><div><div class="kicker" id="view-kicker">Workflow studio / 01</div><h1 id="view-title">From intent.<br><em>To execution.</em></h1></div>
  <p class="intro-copy" id="view-copy">Start with a real use case. See which specialists to engage, in what order, what they hand off, and where a human must decide.</p></header>
